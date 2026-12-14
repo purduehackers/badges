@@ -1,5 +1,5 @@
 {
-  "revision": "c36c3e0c57474c238c37ee7e471c49549b7396ed",
+  "revision": "9ca4b3de31bae1a58453781b2f50c441c0e006a1",
   "entries": [
     {
       "version": "7.11",
@@ -8,12 +8,14 @@
       "designers": [
         "studiomaverick"
       ],
+      "materials": [],
       "contributors": [],
       "status": "uncut",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.11-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -25,12 +27,20 @@
       "designers": [
         "cantwontdo"
       ],
+      "materials": [
+        {
+          "id": "opaque-black",
+          "source": "cutting-sheet",
+          "thicknessMm": 3.175
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.10-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -42,12 +52,20 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-teal",
+          "source": "cutting-sheet",
+          "thicknessMm": 3.175
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.9-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -59,17 +77,26 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "transparent-dark-blue",
+          "source": "cutting-sheet",
+          "thicknessMm": 3.175
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.8-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.8-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -81,17 +108,26 @@
       "designers": [
         "studiomaverick"
       ],
+      "materials": [
+        {
+          "id": "transparent-red",
+          "source": "cutting-sheet",
+          "thicknessMm": 3.175
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.7-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.7-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -103,17 +139,25 @@
       "designers": [
         "jaddenki"
       ],
+      "materials": [
+        {
+          "id": "glitter-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.6-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.6-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -125,6 +169,7 @@
       "designers": [
         "endgaming4707"
       ],
+      "materials": [],
       "contributors": [
         {
           "username": "firefoxofficial",
@@ -136,11 +181,13 @@
         {
           "name": "badge.svg",
           "image": "/collection/7.5-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.5-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -152,17 +199,31 @@
       "designers": [
         "autowattage"
       ],
+      "materials": [
+        {
+          "id": "transparent-light-blue",
+          "source": "record"
+        },
+        {
+          "id": "transparent-amber",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.4-0.webp",
+          "alternates": [
+            "/collection/7.4-0-1.webp"
+          ],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.4-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -174,17 +235,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "mirror-silver",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.3-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.3-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -196,17 +265,25 @@
       "designers": [
         "studiomaverick"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.2-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.2-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -218,17 +295,25 @@
       "designers": [
         "somebodystolemyusername"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-pink",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -240,17 +325,25 @@
       "designers": [
         "studiomaverick"
       ],
+      "materials": [
+        {
+          "id": "glitter-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/7.0-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/7.0-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -262,17 +355,25 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "pink",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.26.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.26.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -284,17 +385,20 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.26-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.26-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -306,17 +410,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "light-green",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.25-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.25-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -328,17 +440,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.24-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.24-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -350,17 +470,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-amber",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.23-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.23-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -372,17 +500,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "glitter-lime",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.22-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.22-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -394,17 +530,25 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/hack-lite-spring-2026-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/hack-lite-spring-2026-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -416,17 +560,25 @@
       "designers": [
         "prishainabox"
       ],
+      "materials": [
+        {
+          "id": "mirror-red",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.21-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.21-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -438,17 +590,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.20-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.20-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -460,17 +620,25 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "transparent-amber",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.19-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.19-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -482,17 +650,25 @@
       "designers": [
         "studiomaverick"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.18-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.18-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -504,17 +680,25 @@
       "designers": [
         "chryzm1111"
       ],
+      "materials": [
+        {
+          "id": "translucent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.17-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.17-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -526,22 +710,31 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-yellow",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/6.16-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/6.16-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.16-2.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -552,6 +745,12 @@
       "slug": "6.15",
       "designers": [
         "melancholyseabiscuit"
+      ],
+      "materials": [
+        {
+          "id": "opaque-brown",
+          "source": "record"
+        }
       ],
       "contributors": [
         {
@@ -564,11 +763,13 @@
         {
           "name": "badge.svg",
           "image": "/collection/6.15-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.15-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -580,17 +781,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "transparent-radiant",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.14-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.14-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -601,6 +810,13 @@
       "slug": "6.13",
       "designers": [
         "melancholyseabiscuit"
+      ],
+      "materials": [
+        {
+          "id": "mirror-silver",
+          "source": "record",
+          "thicknessMm": 1.5875
+        }
       ],
       "contributors": [
         {
@@ -617,11 +833,13 @@
         {
           "name": "badge.svg",
           "image": "/collection/6.13-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.13-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -633,17 +851,25 @@
       "designers": [
         "prishainabox"
       ],
+      "materials": [
+        {
+          "id": "glitter-rose-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.12-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.12-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -655,12 +881,19 @@
       "designers": [
         "cynthia_clementine"
       ],
+      "materials": [
+        {
+          "id": "mint-green",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "preview",
       "assets": [
         {
           "name": "badge-preview.png",
           "image": "/collection/6.11-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -672,17 +905,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.10-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.10-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -694,17 +935,25 @@
       "designers": [
         "unnamedartistry"
       ],
+      "materials": [
+        {
+          "id": "transparent-pink",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.9-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.9-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -716,17 +965,25 @@
       "designers": [
         "jaddenki"
       ],
+      "materials": [
+        {
+          "id": "mirror-gray",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.8-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.8-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -738,17 +995,25 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "glitter-phantom-black",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.7-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.7-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -760,17 +1025,25 @@
       "designers": [
         "cynthia_clementine"
       ],
+      "materials": [
+        {
+          "id": "transparent-amber",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/6.6-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.6-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -783,17 +1056,25 @@
         "chryzm1111",
         "jc4156"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-violet",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.5-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.5-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -805,12 +1086,19 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "opaque-red",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.4-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -822,17 +1110,25 @@
       "designers": [
         "prishainabox"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.3-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.3-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -844,17 +1140,46 @@
       "designers": [
         "trev3d"
       ],
+      "materials": [
+        {
+          "id": "transparent-teal",
+          "source": "photo"
+        },
+        {
+          "id": "purple",
+          "source": "photo"
+        },
+        {
+          "id": "transparent-green",
+          "source": "photo"
+        },
+        {
+          "id": "transparent-orange",
+          "source": "photo"
+        },
+        {
+          "id": "transparent-red",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.2-0.webp",
+          "alternates": [
+            "/collection/6.2-0-1.webp",
+            "/collection/6.2-0-2.webp",
+            "/collection/6.2-0-3.webp",
+            "/collection/6.2-0-4.webp"
+          ],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.2-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -866,17 +1191,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "transparent-bronze-smoke",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.1-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -888,17 +1221,25 @@
       "designers": [
         "unnamedartistry"
       ],
+      "materials": [
+        {
+          "id": "mirror-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/6.0-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/6.0-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -910,17 +1251,25 @@
       "designers": [
         "Wyatt"
       ],
+      "materials": [
+        {
+          "id": "pastel-tea-green",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.25.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.25.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -932,22 +1281,31 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "mirror-two-sided",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.25-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "badge-back.svg",
           "image": "/collection/5.25-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.25-2.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -959,17 +1317,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "marbled-red-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.24-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.24-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -981,17 +1347,25 @@
       "designers": [
         "chryzm1111"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.23-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.23-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1003,17 +1377,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "mirror-silver",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.22-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.22-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1025,17 +1407,25 @@
       "designers": [
         "toaster_drips"
       ],
+      "materials": [
+        {
+          "id": "mirror-green",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.21-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.21-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1047,17 +1437,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "foamboard",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/hack-lite-spring-2025-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/hack-lite-spring-2025-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1069,17 +1467,25 @@
       "designers": [
         "jaddenki"
       ],
+      "materials": [
+        {
+          "id": "transparent-radiant",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.20-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.20-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1091,17 +1497,25 @@
       "designers": [
         "lycheetart"
       ],
+      "materials": [
+        {
+          "id": "mirror-bronze",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.19-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.19-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1113,17 +1527,25 @@
       "designers": [
         "cynthia_clementine"
       ],
+      "materials": [
+        {
+          "id": "mirror-rose-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.18-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.18-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1135,17 +1557,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "transparent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.17-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.17-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1157,17 +1587,25 @@
       "designers": [
         "stopwatchtt"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-pink",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.16-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.16-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1179,22 +1617,31 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "mirror-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/5.15-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/5.15-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.15-2.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1206,17 +1653,25 @@
       "designers": [
         "cynthia_clementine"
       ],
+      "materials": [
+        {
+          "id": "opaque-teal",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/5.14-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.14-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1228,17 +1683,25 @@
       "designers": [
         "firefoxofficial"
       ],
+      "materials": [
+        {
+          "id": "purple",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.13-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.13-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1250,17 +1713,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-magenta",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.12-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.12-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1272,17 +1743,25 @@
       "designers": [
         "toaster_drips"
       ],
+      "materials": [
+        {
+          "id": "mirror-orange",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.11-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.11-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1294,17 +1773,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "transparent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.10-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.10-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1316,18 +1803,26 @@
       "designers": [
         "imthesquid"
       ],
+      "materials": [
+        {
+          "id": "metal",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.9-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "unclassified.svg",
           "image": "/collection/5.9-1.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -1338,22 +1833,31 @@
       "designers": [
         "xendergo"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/5.8-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "variants/cutting-sheet-2.svg",
           "image": "/collection/5.8-1.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.8-2.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1365,17 +1869,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "pearlescent-green",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.7-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.7-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1387,17 +1899,25 @@
       "designers": [
         "cynthia_clementine"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-yellow",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.6-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.6-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1409,17 +1929,31 @@
       "designers": [
         "toaster_drips"
       ],
+      "materials": [
+        {
+          "id": "transparent-red",
+          "source": "record"
+        },
+        {
+          "id": "transparent-black",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.5-0.webp",
-          "shaped": false
+          "alternates": [
+            "/collection/5.5-0-1.webp"
+          ],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.5-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1431,17 +1965,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "transparent-light-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.4-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.4-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1453,17 +1995,25 @@
       "designers": [
         "szean"
       ],
+      "materials": [
+        {
+          "id": "mirror-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-sheet.svg",
           "image": "/collection/5.3-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.3-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1475,17 +2025,25 @@
       "designers": [
         "kiwiri"
       ],
+      "materials": [
+        {
+          "id": "translucent-blue",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.2-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.2-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1495,17 +2053,25 @@
       "date": "2024-09-06",
       "slug": "5.1",
       "designers": [],
+      "materials": [
+        {
+          "id": "pearlescent-violet",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1517,17 +2083,25 @@
       "designers": [
         "Matthew (@hewillyeah)"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-green",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/5.0-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/5.0-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1539,17 +2113,25 @@
       "designers": [
         "imthesquid"
       ],
+      "materials": [
+        {
+          "id": "mirror-red",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.7.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.7.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1559,17 +2141,25 @@
       "date": "2024-04-19",
       "slug": "4.7",
       "designers": [],
+      "materials": [
+        {
+          "id": "pearlescent-copper",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.7-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.7-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1579,17 +2169,25 @@
       "date": "2024-04-12",
       "slug": "4.6",
       "designers": [],
+      "materials": [
+        {
+          "id": "glitter-black",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.6-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.6-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1599,32 +2197,43 @@
       "date": "2024-04-05",
       "slug": "4.5",
       "designers": [],
+      "materials": [
+        {
+          "id": "mirror-pink",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/4.5-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/4.5-1.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "variants/badge-3.svg",
           "image": "/collection/4.5-2.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "variants/badge-4.svg",
           "image": "/collection/4.5-3.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.5-4.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1634,6 +2243,12 @@
       "date": "2024-03-29",
       "slug": "4.4",
       "designers": [],
+      "materials": [
+        {
+          "id": "opaque-gray",
+          "source": "photo"
+        }
+      ],
       "contributors": [
         {
           "username": "jia000",
@@ -1645,31 +2260,37 @@
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/4.4-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/4.4-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-3.svg",
           "image": "/collection/4.4-2.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-4.svg",
           "image": "/collection/4.4-3.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-5.svg",
           "image": "/collection/4.4-4.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.4-5.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1679,22 +2300,37 @@
       "date": "2024-03-22",
       "slug": "4.3",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-dark-blue",
+          "source": "photo",
+          "artwork": "variants/badge-1.svg"
+        },
+        {
+          "id": "transparent-red",
+          "source": "photo",
+          "artwork": "variants/badge-2.svg"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/4.3-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/4.3-1.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.3-2.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1704,17 +2340,25 @@
       "date": "2024-03-08",
       "slug": "hack-lite-spring-2024",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/hack-lite-spring-2024-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/hack-lite-spring-2024-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1724,17 +2368,25 @@
       "date": "2024-03-01",
       "slug": "4.2",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-mint-green",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.2-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.2-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1744,17 +2396,25 @@
       "date": "2024-02-23",
       "slug": "4.1",
       "designers": [],
+      "materials": [
+        {
+          "id": "neon-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.1-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.1-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1766,17 +2426,25 @@
       "designers": [
         "okaibee"
       ],
+      "materials": [
+        {
+          "id": "opaque-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/4.0-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "stamp.svg",
           "image": "/collection/4.0-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1788,17 +2456,25 @@
       "designers": [
         "fizzyapple12"
       ],
+      "materials": [
+        {
+          "id": "opaque-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/3.16-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "variants/cutting-sheet-outline.svg",
           "image": "/collection/3.16-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1808,12 +2484,19 @@
       "date": "2024-02-02",
       "slug": "3.15",
       "designers": [],
+      "materials": [
+        {
+          "id": "pearlescent-ocean-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.15-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1825,12 +2508,19 @@
       "designers": [
         "stopwatchtt"
       ],
+      "materials": [
+        {
+          "id": "transparent-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.14-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1840,12 +2530,19 @@
       "date": "2024-01-19",
       "slug": "3.13",
       "designers": [],
+      "materials": [
+        {
+          "id": "neon-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.13-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1855,13 +2552,20 @@
       "date": "2024-01-12",
       "slug": "3.12",
       "designers": [],
+      "materials": [
+        {
+          "id": "opaque-pink",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.12-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -1870,22 +2574,31 @@
       "date": "2023-12-01",
       "slug": "3.11",
       "designers": [],
+      "materials": [
+        {
+          "id": "mirror-magenta",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/3.11-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/3.11-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-3.svg",
           "image": "/collection/3.11-2.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1895,12 +2608,19 @@
       "date": "2023-11-17",
       "slug": "3.10",
       "designers": [],
+      "materials": [
+        {
+          "id": "fluorescent-yellow-green",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.10-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1910,12 +2630,19 @@
       "date": "2023-11-10",
       "slug": "3.9",
       "designers": [],
+      "materials": [
+        {
+          "id": "opaque-baby-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.9-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1925,17 +2652,25 @@
       "date": "2023-11-03",
       "slug": "3.8",
       "designers": [],
+      "materials": [
+        {
+          "id": "opaque-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.8-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "variants/badge-inverted.svg",
           "image": "/collection/3.8-1.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1945,17 +2680,25 @@
       "date": "2023-10-27",
       "slug": "3.7",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-dark-blue",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/3.7-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/3.7-1.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -1965,27 +2708,37 @@
       "date": "2023-10-20",
       "slug": "3.6",
       "designers": [],
+      "materials": [
+        {
+          "id": "violet",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/3.6-0.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/3.6-1.webp",
+          "alternates": [],
           "shaped": false
         },
         {
           "name": "variants/badge-3.svg",
           "image": "/collection/3.6-2.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-4.svg",
           "image": "/collection/3.6-3.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -1995,12 +2748,19 @@
       "date": "2023-10-13",
       "slug": "3.5",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-orange",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.5-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -2012,13 +2772,20 @@
       "designers": [
         "szean"
       ],
+      "materials": [
+        {
+          "id": "translucent-red",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.4-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2027,13 +2794,20 @@
       "date": "2023-09-29",
       "slug": "3.3",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-radiant",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.3-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2042,12 +2816,19 @@
       "date": "2023-09-22",
       "slug": "3.2",
       "designers": [],
+      "materials": [
+        {
+          "id": "mirror-gold",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/3.2-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -2059,12 +2840,19 @@
       "designers": [
         "trev3d"
       ],
+      "materials": [
+        {
+          "id": "fluorescent-orange",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.1-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -2074,13 +2862,20 @@
       "date": "2023-09-08",
       "slug": "3.0",
       "designers": [],
+      "materials": [
+        {
+          "id": "glitter-red-orange",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.0-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2089,13 +2884,20 @@
       "date": "2023-09-01",
       "slug": "3.0-beta",
       "designers": [],
+      "materials": [
+        {
+          "id": "fluorescent-coral",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/3.0-beta-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2104,13 +2906,20 @@
       "date": "2023-04-21",
       "slug": "2.7-the-finale",
       "designers": [],
+      "materials": [
+        {
+          "id": "glitter-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.7-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2119,13 +2928,20 @@
       "date": "2023-04-14",
       "slug": "2.6",
       "designers": [],
+      "materials": [
+        {
+          "id": "mirror-silver",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.6-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2134,13 +2950,20 @@
       "date": "2023-04-07",
       "slug": "2.5",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-radiant",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.5-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2149,18 +2972,26 @@
       "date": "2023-03-31",
       "slug": "2.4",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-dark-red",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-1.svg",
           "image": "/collection/2.4-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         },
         {
           "name": "variants/badge-2.svg",
           "image": "/collection/2.4-1.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2169,13 +3000,20 @@
       "date": "2023-03-24",
       "slug": "2.3",
       "designers": [],
+      "materials": [
+        {
+          "id": "transparent-teal",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.3-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2184,12 +3022,19 @@
       "date": "2023-03-10",
       "slug": "hack-lite-spring-2023",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "cutting-sheet.svg",
           "image": "/collection/hack-lite-spring-2023-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -2201,12 +3046,19 @@
       "designers": [
         "szean"
       ],
+      "materials": [
+        {
+          "id": "opaque-orange",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.2-0.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -2216,12 +3068,19 @@
       "date": "2023-02-24",
       "slug": "2.1",
       "designers": [],
+      "materials": [
+        {
+          "id": "purple",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-sheet.svg",
           "image": "/collection/2.1-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -2233,13 +3092,20 @@
       "designers": [
         "szean"
       ],
+      "materials": [
+        {
+          "id": "opaque-yellow",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/2.0-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2248,12 +3114,19 @@
       "date": "2023-02-10",
       "slug": "1.5",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "variants/badge-sheet.svg",
           "image": "/collection/1.5-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -2265,12 +3138,19 @@
       "designers": [
         "szean"
       ],
+      "materials": [
+        {
+          "id": "clear",
+          "source": "record"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/1.4-0.webp",
+          "alternates": [],
           "shaped": false
         }
       ]
@@ -2280,13 +3160,20 @@
       "date": "2023-01-27",
       "slug": "1.3",
       "designers": [],
+      "materials": [
+        {
+          "id": "clear",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/1.3-0.webp",
-          "shaped": false
+          "alternates": [],
+          "shaped": true
         }
       ]
     },
@@ -2295,17 +3182,25 @@
       "date": "2022-11-18",
       "slug": "1.2",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/1.2-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "badge-back.svg",
           "image": "/collection/1.2-1.webp",
+          "alternates": [],
           "shaped": true
         }
       ]
@@ -2315,17 +3210,33 @@
       "date": "2022-11-11",
       "slug": "1.1",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        },
+        {
+          "id": "opaque-black",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/1.1-0.webp",
+          "alternates": [
+            "/collection/1.1-0-1.webp"
+          ],
           "shaped": true
         },
         {
           "name": "badge-back.svg",
           "image": "/collection/1.1-1.webp",
+          "alternates": [
+            "/collection/1.1-1-1.webp"
+          ],
           "shaped": true
         }
       ]
@@ -2335,22 +3246,31 @@
       "date": "2022-11-04",
       "slug": "1.0",
       "designers": [],
+      "materials": [
+        {
+          "id": "wood",
+          "source": "photo"
+        }
+      ],
       "contributors": [],
       "status": "",
       "assets": [
         {
           "name": "badge.svg",
           "image": "/collection/1.0-0.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-back-1.svg",
           "image": "/collection/1.0-1.webp",
+          "alternates": [],
           "shaped": true
         },
         {
           "name": "variants/badge-back-2.svg",
           "image": "/collection/1.0-2.webp",
+          "alternates": [],
           "shaped": true
         }
       ]

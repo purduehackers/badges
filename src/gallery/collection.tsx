@@ -1,12 +1,17 @@
 "use client";
 import Image from "next/image";
 import { useState, useRef, useEffect } from "react";
+import { applicable, materialLabel, sources, surface, type Match } from "./materials";
 import { Turntable } from "./turntable";
 import { Icon } from "@/components/ph/icon";
 import catalog from "./catalog.json";
 import "./collection.css";
 
-export type Entry = (typeof catalog.entries)[number] & { revision?: string };
+export type Entry = Omit<(typeof catalog.entries)[number], "materials" | "assets"> & {
+  revision?: string;
+  materials: Match[];
+  assets: { name: string; image: string; alternates: string[]; shaped: boolean }[];
+};
 const size = 12;
 
 const dateOf = (e: Entry) =>
@@ -38,6 +43,7 @@ function searchText(e: Entry) {
     dateOf(e),
     e.date,
     ...e.designers,
+    ...e.materials.flatMap((m) => [m.id.replaceAll("-", " "), materialLabel(m)]),
     ...e.contributors.map((c) => c.username),
   ]
     .join(" ")
@@ -53,37 +59,77 @@ export function Collection({ additions }: { additions: Entry[] }) {
   const [query, setQuery] = useState(""),
     [year, setYear] = useState(""),
     [index, setIndex] = useState(0),
-    [asset, setAsset] = useState(0);
+    [asset, setAsset] = useState(0),
+    [finish, setFinish] = useState(0);
   const search = useRef<HTMLInputElement>(null),
     detail = useRef<HTMLElement>(null);
-  const results = entries.filter(
-    (e, i) =>
-      e.date.startsWith(year) &&
-      query
-        .toLowerCase()
-        .trim()
-        .split(/\s+/)
-        .every((word) => data[i].includes(word.replace(/^@/, ""))),
-  );
+  const terms = query
+    .toLowerCase()
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/^@/, ""));
+  const results = entries
+    .filter((e, i) => e.date.startsWith(year) && terms.every((word) => data[i].includes(word)))
+    .map((e) => {
+      if (e.materials.length < 2 || !query.trim()) return e;
+      const relevant = terms.filter((term) =>
+        e.materials.some((m) => materialLabel(m).toLowerCase().includes(term)),
+      );
+      const match = e.materials.find((m) =>
+        relevant.every((term) => materialLabel(m).toLowerCase().includes(term)),
+      );
+      if (!match || match === e.materials[0]) return e;
+      const assets = e.assets.map((a) => {
+        const idx = applicable(e.materials, a.name).indexOf(match);
+        if (idx < 1) return a;
+        const images = [a.image, ...a.alternates];
+        const [image] = images.splice(idx, 1);
+        return { ...a, image, alternates: images };
+      });
+      if (match.artwork)
+        assets.sort((a, b) => Number(b.name === match.artwork) - Number(a.name === match.artwork));
+      return { ...e, assets, materials: [match, ...e.materials.filter((m) => m !== match)] };
+    });
   const active = results[index],
     start = Math.floor(index / size) * size;
   const total = results.length;
   const file = active?.assets[asset] || active?.assets[0];
+  const stamp = file?.name === "stamp.svg";
+  const unclassified = file?.name === "unclassified.svg";
+  const options = active ? applicable(active.materials, file.name) : [];
+  const material = options[finish] ?? options[0];
+  const look = surface(stamp ? "paper" : material?.id);
+  const image = file?.alternates[finish - 1] ?? file?.image;
   function select(i: number, scroll = false) {
     setAsset(0);
+    setFinish(0);
     setIndex(i);
     if (scroll && window.matchMedia("(max-width: 850px)").matches)
       detail.current?.scrollIntoView({ block: "start" });
   }
   useEffect(() => {
     function read() {
-      const v = location.hash.slice(1);
+      const [v, materialId] = location.hash.slice(1).split("/");
       const i = entries.findIndex((e) => e.version === v);
       if (i >= 0) {
         setQuery("");
         setYear("");
         setIndex(i);
-        setAsset(0);
+        const entry = entries[i];
+        const match = entry.materials.find((m) => m.id === materialId);
+        const idx = Math.max(
+          0,
+          entry.assets.findIndex((a) => a.name === match?.artwork),
+        );
+        setAsset(idx);
+        setFinish(
+          Math.max(
+            0,
+            applicable(entry.materials, entry.assets[idx].name).findIndex(
+              (m) => m.id === materialId,
+            ),
+          ),
+        );
       }
     }
     read();
@@ -108,6 +154,7 @@ export function Collection({ additions }: { additions: Entry[] }) {
         e.preventDefault();
         setIndex((v) => (v + total + (e.key === "ArrowRight" ? 1 : -1)) % total);
         setAsset(0);
+        setFinish(0);
       }
     }
     window.addEventListener("keydown", key);
@@ -127,11 +174,11 @@ export function Collection({ additions }: { additions: Entry[] }) {
           <label className="find">
             <Icon name="search" />
             <input
-              aria-label="Search badges or designers"
+              aria-label="Search badges, designers or materials"
               type="search"
               ref={search}
               value={query}
-              placeholder="Search badges or designers"
+              placeholder="Badge, designer or material"
               onChange={(e) => {
                 setQuery(e.target.value);
                 select(0);
@@ -179,8 +226,12 @@ export function Collection({ additions }: { additions: Entry[] }) {
           <section ref={detail} className="selected-badge" aria-label="Selected badge">
             <Turntable
               key={file.image}
-              src={file.image}
-              label={title(active) + " · " + fileLabel(file.name)}
+              src={image}
+              finish={look.finish}
+              thicknessMm={material?.thicknessMm}
+              label={
+                title(active) + " · " + fileLabel(file.name) + (material ? " · " + look.label : "")
+              }
             />
             <div className="badge-meta">
               <div className="badge-title">
@@ -223,12 +274,53 @@ export function Collection({ additions }: { additions: Entry[] }) {
                   {active.status === "uncut" ? "Uncut design" : "Designer preview only"}
                 </p>
               )}
+              {!stamp && !unclassified && active.status !== "uncut" && (
+                <div className="finish-row">
+                  {active.materials.length > 1 ? (
+                    <div role="group" aria-label="Material" className="finish-choices">
+                      {active.materials.map((m) => (
+                        <button
+                          key={m.id + ":" + m.thicknessMm}
+                          type="button"
+                          aria-label={materialLabel(m)}
+                          title={materialLabel(m)}
+                          aria-pressed={m === material}
+                          onClick={() => {
+                            const idx = m.artwork
+                              ? active.assets.findIndex((a) => a.name === m.artwork)
+                              : asset;
+                            if (idx < 0) return;
+                            setAsset(idx);
+                            setFinish(
+                              applicable(active.materials, active.assets[idx].name).indexOf(m),
+                            );
+                          }}
+                        >
+                          <span style={{ backgroundColor: surface(m.id).color }} />
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    material && <span style={{ backgroundColor: look.color }} />
+                  )}
+                  <div aria-live="polite">
+                    {material ? materialLabel(material) : look.label}
+                    {material && <small> · {sources[material.source]}</small>}
+                  </div>
+                </div>
+              )}
+              {active.version === "6.2" && finish > 0 && !stamp && (
+                <p>Other puzzle colors shown on the surviving shape.</p>
+              )}
               <div className="asset-line">
                 {active.assets.length > 1 ? (
                   <select
                     aria-label="Artwork"
                     value={asset}
-                    onChange={(e) => setAsset(Number(e.target.value))}
+                    onChange={(e) => {
+                      setAsset(Number(e.target.value));
+                      setFinish(0);
+                    }}
                   >
                     {active.assets.map((a, i) => (
                       <option key={a.name} value={i}>
@@ -257,13 +349,16 @@ export function Collection({ additions }: { additions: Entry[] }) {
                 <button
                   className="share"
                   onClick={async () => {
-                    const url = location.origin + "/#" + active.version;
+                    const hash =
+                      active.version +
+                      (material && active.materials.length > 1 ? "/" + material.id : "");
+                    const url = location.origin + "/#" + hash;
                     try {
                       await navigator.clipboard.writeText(url);
                       setCopied(active.version);
                       setTimeout(() => setCopied(""), 2000);
                     } catch {
-                      location.hash = active.version;
+                      location.hash = hash;
                     }
                   }}
                 >
@@ -288,7 +383,11 @@ export function Collection({ additions }: { additions: Entry[] }) {
                     width={150}
                     height={140}
                     alt=""
-                    src={e.assets[0].image}
+                    src={
+                      e === active && !stamp && active.materials.length > 1
+                        ? image
+                        : e.assets[0].image
+                    }
                   />
                   <span>{lite(e) ? "Lite " + e.date.slice(0, 4) : e.version}</span>
                 </button>
@@ -322,7 +421,7 @@ export function Collection({ additions }: { additions: Entry[] }) {
         </div>
       )}
       <p className="collection-note">
-        Preview colors are illustrative.{" "}
+        Colors approximate the recorded materials. Photo estimates may vary.{" "}
         <a href={repo + "/tree/" + catalog.revision + "/badges"}>Browse original artwork</a>
       </p>
     </main>

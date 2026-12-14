@@ -23,8 +23,19 @@ export async function publishedReleases() {
     .parse(await github(`git/trees/${commit.sha}?recursive=1`));
   if (tree.truncated)
     throw new Error("The published file list is incomplete. Use local files instead.");
+  const previewFiles = new Map<string, Record<string, string>>();
+  const raw = (path: string) =>
+    `https://raw.githubusercontent.com/${repository}/${commit.sha}/${path.split("/").map(encodeURIComponent).join("/")}`;
   const releases = new Map<string, { name: string; url: string }[]>();
   for (const item of tree.tree) {
+    const preview = /^badges\/([^/]+)\/finish-(\d+)\.webp$/.exec(item.path);
+    if (item.type === "blob" && preview) {
+      const [, version, index] = preview;
+      const images = previewFiles.get(version) ?? {};
+      images[index] = raw(item.path);
+      previewFiles.set(version, images);
+      continue;
+    }
     const match = /^badges\/([^/]+)\/([^/]+\.svg)$/.exec(item.path);
     if (item.type !== "blob" || !match) continue;
     const [, version, name] = match;
@@ -32,7 +43,7 @@ export async function publishedReleases() {
     const files = releases.get(version) ?? [];
     files.push({
       name,
-      url: `https://raw.githubusercontent.com/${repository}/${commit.sha}/${item.path.split("/").map(encodeURIComponent).join("/")}`,
+      url: raw(item.path),
     });
     releases.set(version, files);
   }
@@ -49,7 +60,7 @@ export async function publishedReleases() {
         const asset = (name: string) => {
           const path = `badges/${version}/${name}`;
           return tree.tree.some((item) => item.type === "blob" && item.path === path)
-            ? `https://raw.githubusercontent.com/${repository}/${commit.sha}/${path.split("/").map(encodeURIComponent).join("/")}`
+            ? raw(path)
             : undefined;
         };
         return {
@@ -57,6 +68,7 @@ export async function publishedReleases() {
           files,
           badge: asset("badge.svg"),
           badgeImage: asset("badge.png"),
+          finishImages: previewFiles.get(version),
           stampImage: asset("stamp.png"),
           metadata: asset("metadata.json"),
         };

@@ -130,6 +130,17 @@ for (const stamp of [true, false])
             archive: async (batch) => {
               const files = await publicationFiles(batch, store);
               expect(files.has("stamp.svg")).toBe(stamp);
+              expect(
+                JSON.parse(new TextDecoder().decode(files.get("metadata.json"))).materials,
+              ).toEqual([
+                {
+                  id: material.materialId,
+                  thicknessMm: material.thicknessMm,
+                  source: "cutting-sheet",
+                },
+              ]);
+              expect(files.has("finish-0.webp")).toBe(true);
+              expect(files.has("finish-1.webp")).toBe(false);
               archived++;
               return { commit: "b".repeat(40), url: "https://example.org/batch" };
             },
@@ -173,6 +184,7 @@ test("add only matching new releases from the archive and fall back when offline
   const item = {
     badge: "badge.svg",
     badgeImage: "badge.png",
+    finishImages: undefined,
     stampImage: "stamp.png",
     metadata: "metadata.json",
     files: [{ name: "stamp.svg", url: "stamp.svg" }],
@@ -191,6 +203,26 @@ test("add only matching new releases from the archive and fall back when offline
   const read = async () =>
     Response.json({ cms: { id: "230", slug: "8.1" }, author: { username: "artist" } });
   const extra = await newArtwork(releases, event, read);
+  const updated = await newArtwork(
+    async () => ({
+      ...(await releases()),
+      releases: [{ ...item, version: "8.1", finishImages: { 0: "teal.webp", 1: "amber.webp" } }],
+    }),
+    event,
+    async () =>
+      Response.json({
+        cms: { id: "230", slug: "8.1" },
+        author: { username: "maker" },
+        materials: [
+          { id: "transparent-teal", source: "cutting-sheet" },
+          { id: "transparent-amber", source: "cutting-sheet" },
+        ],
+      }),
+  );
+  expect(updated[0].assets[0].image).toEqual("teal.webp");
+  expect(updated[0].assets[0].alternates).toEqual(["amber.webp"]);
+  expect(updated[0].assets[1].alternates).toEqual([]);
+  expect(extra[0].materials).toEqual([]);
   expect(extra.map((e) => e.version)).toEqual(["8.1"]);
   expect(extra[0].assets.map((a) => a.name)).toEqual(["badge.svg", "stamp.svg"]);
   expect(

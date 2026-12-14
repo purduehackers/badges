@@ -11,6 +11,10 @@ uniform vec2 aspect;
 uniform vec2 turn;
 uniform vec2 viewport;
 uniform float retro;
+uniform float depth;
+uniform float gloss;
+uniform float transmission;
+uniform float spectral;
 varying vec2 tex;
 float bayer(vec2 p){
  vec2 b = mod(floor(p),2.);
@@ -26,7 +30,7 @@ void main(){
  vec2 screen=(tex-.5)*viewport/min(viewport.x,viewport.y)*2.14;
  vec3 o=localPoint(vec3(screen,3.0));
  vec3 d=localPoint(vec3(screen*.09,-1.0));
- vec3 h=vec3(aspect,.069);
+ vec3 h=vec3(aspect,depth);
  vec3 i0=(-h-o)/(d+vec3(.00001)), i1=(h-o)/(d+vec3(.00001));
  vec3 a=min(i0,i1), b=max(i0,i1);
  float start=max(max(a.x,a.y),a.z),stop=min(min(b.x,b.y),b.z);
@@ -45,15 +49,30 @@ void main(){
  float f=abs(localPoint(vec3(0.,0.,1.)).z);
  float stripe=pow(max(0.,1.-abs(p.x*.67+p.y*.34+sin(turn.x*2.)*.78)),7.);
  float rim=pow(1.-f,2.);
- vec3 color=ink.rgb*(.78+.28*f)+stripe*vec3(.27,.28,.3)+rim*.24;
- if(edge>.5) color=mix(vec3(.21,.19,.23),max(ink.rgb,vec3(.6)),.46+.25*sin(p.z*65.))+.24*stripe;
+ vec3 color=ink.rgb*(.82+.21*f)+gloss*(stripe*vec3(.24,.25,.27)+rim*.24);
+ if(spectral>.5)color+=.16*sin(vec3(0.,2.1,4.2)+p.x*3.+turn.x*4.+turn.y*2.);
+ float opacity=1.-transmission*f*(1.-smoothstep(.68,.98,min(ink.r,min(ink.g,ink.b))));
+ if(edge>.5){
+   color=ink.rgb*(.55+.18*sin(p.z*95.))+gloss*(.08+.22*stripe+.12*rim);
+   opacity=1.;
+ }
  vec2 px=gl_FragCoord.xy;
  float bias=(4.*bayer(px)+bayer(px*.5)+.5)/16.;
  color=mix(color,floor(color*6.+bias)/6.,retro);
- gl_FragColor=vec4(color,1.);
+ gl_FragColor=vec4(color,opacity);
 }`;
 
-export function Turntable({ src, label }: { src: string; label: string }) {
+export function Turntable({
+  src,
+  label,
+  finish,
+  thicknessMm = 3.175,
+}: {
+  src: string;
+  label: string;
+  finish: string;
+  thicknessMm?: number;
+}) {
   const host = useRef<HTMLDivElement>(null);
   const [retro, setRetro] = useState(true),
     [ready, setReady] = useState(false);
@@ -85,6 +104,24 @@ export function Turntable({ src, label }: { src: string; label: string }) {
           aspect: { value: new T.Vector2(img.width / extent, img.height / extent) },
           turn: { value: new T.Vector2() },
           viewport: { value: new T.Vector2() },
+          depth: { value: (0.069 * thicknessMm) / 3.175 },
+          gloss: {
+            value:
+              (
+                {
+                  mirror: 2.3,
+                  metal: 1.45,
+                  wood: 0.09,
+                  matte: 0,
+                  pearlescent: 0.75,
+                  glitter: 1.35,
+                } as Record<string, number>
+              )[finish] ?? 1,
+          },
+          transmission: {
+            value: finish === "transparent" ? 0.19 : finish === "translucent" ? 0.065 : 0,
+          },
+          spectral: { value: finish === "iridescent" ? 1 : 0 },
           retro: { value: retro ? 1 : 0 },
         };
         const shader = new T.ShaderMaterial({
@@ -139,7 +176,7 @@ export function Turntable({ src, label }: { src: string; label: string }) {
       stopped = true;
       dispose?.();
     };
-  }, [src, retro, flat]);
+  }, [src, retro, flat, finish, thicknessMm]);
   const rotate = (x: number, y: number) => {
     pose.current.x += x;
     pose.current.y = Math.max(-1.35, Math.min(1.35, pose.current.y + y));

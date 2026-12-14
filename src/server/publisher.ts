@@ -12,6 +12,8 @@ import { Octokit } from "octokit";
 import { z } from "zod";
 
 import { writeBadgeLink } from "./shortlink.ts";
+import { renderFinish } from "./finish.ts";
+import { materialLabel, type Match } from "../gallery/materials.ts";
 import { sheetFileNames } from "../workflow/sheets.ts";
 
 const repository = { owner: "purduehackers", repo: "badge-designs" };
@@ -60,10 +62,29 @@ export async function publicationFiles(
     if (!digest) throw new Error(`Missing ${name} evidence.`);
     content.set(name, (await store.asset(digest)).bytes);
   }
+  const materials: Match[] = [];
+  for (const { material } of layout.sheetSizes) {
+    if (
+      !material ||
+      materials.some((m) => m.id === material.materialId && m.thicknessMm === material.thicknessMm)
+    )
+      continue;
+    materials.push({
+      id: material.materialId,
+      thicknessMm: material.thicknessMm,
+      source: "cutting-sheet",
+    });
+  }
+  // Keep the approved proofs unchanged. Gallery art is derived from the selected layout.
+  const svg = Buffer.from(content.get("badge.svg")!).toString("utf8");
+  for (const [i, material] of materials.entries()) {
+    const { image } = await renderFinish(svg, material.id);
+    content.set(`finish-${i}.webp`, image);
+  }
   content.set(
     "metadata.json",
     Buffer.from(
-      `${JSON.stringify({ cms: { id: event.id, slug: event.slug }, author: review.author, reviewer }, undefined, 2)}\n`,
+      `${JSON.stringify({ cms: { id: event.id, slug: event.slug }, author: review.author, reviewer, materials }, undefined, 2)}\n`,
     ),
   );
   content.set(
@@ -72,6 +93,12 @@ export async function publicationFiles(
       `# ${event.name}\n\n${designRoles(review)
         .map((role) => {
           const title = role === "badge" ? "Badge" : "Stamp";
+          if (role === "badge" && materials.length) {
+            const previews = materials
+              .map((m, i) => `![${materialLabel(m)}](finish-${i}.webp)`)
+              .join("\n\n");
+            return `## Badge\n\n${previews}\n\n[Download](badge.svg) · [Proof](badge.png)\n`;
+          }
           return `## ${title}\n\n![${title}](${role}.png)\n\n[Download](${role}.svg)\n`;
         })
         .join("\n")}`,

@@ -32,7 +32,7 @@ flowchart LR
 
 `/` opens a gallery of Hack Night and Hack Lite artwork. Search by version, designer or date and select a year. Select the artwork type to browse stamps, alternative faces and layouts. Drag to rotate the preview or switch between Retro, Smooth and Flat. The colors illustrate the artwork. GitHub links open the original files at the exact archive revision used for each event.
 
-The bundled collection works without API credentials. To include future releases between builds, the homepage checks the public `badge-designs` main branch on revalidation. A release needs a sheet, a badge SVG, a PNG preview, and metadata that matches a CMS event. The website uses the published PNGs until the next texture refresh. A missing or mismatched event stays out of the feed.
+The bundled collection works without API credentials. To include future releases between builds, the homepage checks the public `badge-designs` main branch on revalidation. A release needs a sheet, a badge SVG, a PNG preview, and metadata that matches a CMS event. Each new release includes one inert `finish-N.webp` for each distinct material and thickness in the approved layout. The gallery uses those files immediately and falls back to the proof PNG for older releases. A missing or mismatched event stays out of the feed.
 
 To refresh credits, historical art and colored textures, use a clean checkout of [badge-designs](https://github.com/purduehackers/badge-designs) and run `bun run collection ../badge-designs` from this project. Set `PAYLOAD_CMS_API_KEY` to look up new event dates. Commit the regenerated files in `src/gallery` and `public/collection`. The generator uses the actual cut outlines when available and preserves the original SVGs in the archive.
 
@@ -83,3 +83,9 @@ The standalone `/viewer` shares the renderer, and existing `/?badge=` links rema
 Choose the event before adding artwork. The checklist links to the event, badge, stamp and sheet selection. **Manage stock** opens inventory. The return link restores the saved draft. When there are practice materials, **Show practice stock** offers their sizes and colors as layout inputs. Publication still checks shared inventory.
 
 Each new layout gets a batch ID. Continuing to Trotec Ruby preserves the event, date, badge count, sheet details and any original artist supplied by a designer handoff. Connecting with prepared files opens batch review. A matching import resumes the queue. Editing the file set clears its original layout summary.
+
+### Matching materials
+
+Each event’s `metadata.json` lists `materials` with an `id`, a `source` of `record`, `photo` or `cutting-sheet`, and optional `artwork` and `thicknessMm`. Use a relative artwork path when a color belongs to a specific design variant. Leave unknown or uncut materials empty. Set `invertedEngraving` on an event if a maker reversed the front design before cutting. Stamps and unclassified files use neutral previews. A corrected record can supersede a cutting file without renaming the original.
+
+The gallery uses stock colors from `src/lib/materials.ts`. Historical finishes in `src/gallery/materials.ts` stay out of current inventory. Search by material or share a particular color using a link such as `/#7.4/transparent-amber`.
