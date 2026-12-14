@@ -234,6 +234,7 @@ export default function LaserPreview({
     controls.addEventListener("change", draw);
     const resize = new ResizeObserver(() => {
       const { width, height } = target.getBoundingClientRect();
+      if (width < 1 || height < 1) return;
       renderer.setSize(width, height, false);
       camera.aspect = width / Math.max(1, height);
       camera.updateProjectionMatrix();

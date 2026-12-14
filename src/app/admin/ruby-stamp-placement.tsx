@@ -1,7 +1,7 @@
 "use client";
 
-import { Button } from "@/components/ph/button";
-import { Input } from "@/components/ph/input";
+import { Button } from "@/components/ui/controls";
+import { Input } from "@/components/ui/controls";
 
 import { useState } from "react";
 import { RUBY_BED, fitsBed, svgPhysicalSize } from "@/lib/ruby-bed";

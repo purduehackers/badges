@@ -1,8 +1,12 @@
 "use client";
 
+import dynamic from "next/dynamic";
+import { Icon } from "@/components/ph/icon";
+import { Panel, Status } from "@/components/ui/controls";
+const Machine = dynamic(() => import("./ruby-laser-preview"), { ssr: false });
 import { useTask } from "@/lib/use-task";
-import { Button } from "@/components/ph/button";
-import { Input } from "@/components/ph/input";
+import { Button } from "@/components/ui/controls";
+import { Input } from "@/components/ui/controls";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import {
@@ -327,122 +331,162 @@ export default function RubyAdmin() {
   );
 
   return (
-    <main className="ruby-admin">
-      <header className="ruby-nav">
-        <span className="ph-subheadline">Badge production</span>
-        {client && (
-          <div className="ruby-account">
-            <span title={account.id ? `Ruby account ${account.id}` : undefined}>
-              <strong>{displayName}</strong>
-              <small>
-                {client.connection.simulated
-                  ? "Simulation · this browser only"
-                  : client.connection.targetDevice}
-              </small>
-            </span>
-            {!client.connection.simulated && (
+    <main className="kb-page ruby-admin">
+      <header className="kb-title">
+        <div>
+          <h1>Trotec Ruby</h1>
+          <p>
+            {!client
+              ? "Prepare and queue cutting files at the BIDC."
+              : client.connection.simulated
+                ? "Practice run · No files are sent to a device."
+                : displayName + " · " + client.connection.targetDevice}
+          </p>
+        </div>
+        <div className="kb-actions">
+          <Status active={Boolean(client && !client.connection.simulated && !statusError)}>
+            {!client
+              ? "Disconnected"
+              : statusError
+                ? "Reconnecting"
+                : client.connection.simulated
+                  ? "Simulator"
+                  : "Connected"}
+          </Status>
+          {client && (
+            <>
+              {!client.connection.simulated && (
+                <Button
+                  disabled={Boolean(busy)}
+                  onClick={() => void run("Opening simulator…", () => connect(createSimulation()))}
+                >
+                  Use simulator
+                </Button>
+              )}
               <Button
-                className="ruby-text-button"
                 disabled={Boolean(busy)}
+                onClick={() => void run("Disconnecting…", disconnect)}
+              >
+                {client.connection.simulated ? "Exit simulator" : "Disconnect"}
+              </Button>
+            </>
+          )}
+        </div>
+      </header>
+      <ol className="kb-steps" aria-label="Production steps">
+        {["Connect", "Choose files", "Review batch", "Job queue"].map((title, i) => {
+          const current = !client ? 0 : phase === "select" ? 1 : phase === "review" ? 2 : 3;
+          return (
+            <li
+              key={title}
+              data-complete={i < current}
+              aria-current={i === current ? "step" : undefined}
+            >
+              <span>{i < current ? <Icon name="check" /> : i + 1}</span>
+              {title}
+            </li>
+          );
+        })}
+      </ol>
+      {!client ? (
+        <div className="kb-columns">
+          <Panel className="machine-card">
+            <div className="kb-card-header">
+              <h2>Speedy 400 flexx</h2>
+              <span className="machine-id">{connection.targetDevice}</span>
+            </div>
+            <div className="machine-stage">
+              <Machine file={files[0]} />
+              <span className="ruby-schematic-label">Drag to rotate</span>
+            </div>
+            <div className="kb-card-header">
+              <div>
+                <strong>
+                  {files.length ? files.length + " files prepared" : "Try the simulator"}
+                </strong>
+                <p>Explore the whole workflow in this browser.</p>
+              </div>
+              <Button
+                disabled={!ready || Boolean(busy)}
+                loading={busy === "Opening simulator…"}
                 onClick={() => void run("Opening simulator…", () => connect(createSimulation()))}
               >
-                Use simulator
+                <Icon name="bolt" />
+                Open simulator
               </Button>
-            )}
-            <Button
-              className="ruby-text-button"
-              onClick={() => void run("Disconnecting…", disconnect)}
-              disabled={Boolean(busy)}
+            </div>
+          </Panel>
+          <Panel title="Connect to Ruby" className="connect-card">
+            <p>On the BIDC computer, open Ruby and enter your access token.</p>
+            <form
+              className="kb-stack"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void run("Connecting…", connect);
+              }}
             >
-              {client.connection.simulated ? "Leave simulator" : "Sign out"}
-            </Button>
-          </div>
-        )}
-      </header>
-      {!client ? (
-        <section className="ruby-login">
-          <h1>Ready for the laser.</h1>
-          <p>
-            {files.length
-              ? `${files.length} cutting files are ready. Connect to Ruby or try the simulated laser.`
-              : "Connect to Ruby on the BIDC computer, or try the simulated laser."}
-          </p>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              void run("Connecting…", connect);
-            }}
-          >
-            {!account.name && (
-              <>
-                <label htmlFor="ruby-name">Display name</label>
+              {!account.name && (
+                <label htmlFor="ruby-name">
+                  Display name
+                  <Input
+                    id="ruby-name"
+                    autoComplete="name"
+                    placeholder="Your name"
+                    value={connection.displayName ?? ""}
+                    onChange={(e) => setConnection({ ...connection, displayName: e.target.value })}
+                  />
+                </label>
+              )}
+              <label htmlFor="ruby-token">
+                Ruby token
                 <Input
-                  id="ruby-name"
-                  autoComplete="name"
-                  placeholder="Your name"
-                  value={connection.displayName ?? ""}
-                  onChange={(event) =>
-                    setConnection({ ...connection, displayName: event.target.value })
-                  }
+                  id="ruby-token"
+                  type="password"
+                  autoComplete="off"
+                  placeholder="Paste access token"
+                  spellCheck={false}
+                  required
+                  value={connection.token}
+                  onChange={(e) => setConnection({ ...connection, token: e.target.value })}
                 />
-              </>
-            )}
-            <label htmlFor="ruby-token">Ruby token</label>
-            <Input
-              id="ruby-token"
-              type="password"
-              autoComplete="off"
-              spellCheck={false}
-              required
-              value={connection.token}
-              onChange={(event) => setConnection({ ...connection, token: event.target.value })}
-            />
-            <details className="ruby-settings">
-              <summary>Connection settings</summary>
-              <label htmlFor="ruby-address">Ruby API address</label>
-              <Input
-                id="ruby-address"
-                type="url"
-                required
-                value={connection.baseUrl}
-                onChange={(event) => setConnection({ ...connection, baseUrl: event.target.value })}
-              />
-              <label htmlFor="ruby-device">Laser serial number</label>
-              <Input
-                id="ruby-device"
-                required
-                value={connection.targetDevice}
-                onChange={(event) =>
-                  setConnection({ ...connection, targetDevice: event.target.value })
-                }
-              />
-            </details>
-            <Button className="ruby-primary" type="submit" disabled={!ready || Boolean(busy)}>
-              {busy || "Connect to Ruby"}
-              <span aria-hidden="true">→</span>
-            </Button>
-            <p className="ruby-help">Saved in this browser. Signing out removes the token.</p>
-          </form>
-          <div className="ruby-simulator-entry">
-            <Button
-              disabled={!ready || Boolean(busy)}
-              onClick={() => void run("Opening simulator…", () => connect(createSimulation()))}
-            >
-              Use simulated laser
-            </Button>
-            <p className="ruby-help">Try the workflow without a laser.</p>
-          </div>
-        </section>
+              </label>
+              <details className="kb-settings">
+                <summary>Connection settings</summary>
+                <label htmlFor="ruby-address">
+                  Ruby API address
+                  <Input
+                    id="ruby-address"
+                    type="url"
+                    required
+                    value={connection.baseUrl}
+                    onChange={(e) => setConnection({ ...connection, baseUrl: e.target.value })}
+                  />
+                </label>
+                <label htmlFor="ruby-device">
+                  Laser serial number
+                  <Input
+                    id="ruby-device"
+                    required
+                    value={connection.targetDevice}
+                    onChange={(e) => setConnection({ ...connection, targetDevice: e.target.value })}
+                  />
+                </label>
+              </details>
+              <Button
+                variant="primary"
+                type="submit"
+                loading={busy === "Connecting…"}
+                disabled={!ready || Boolean(busy) || !connection.token.trim()}
+              >
+                Connect to Ruby
+                <Icon name="arrow-right" />
+              </Button>
+              <p>The token stays in this browser until you disconnect.</p>
+            </form>
+          </Panel>
+        </div>
       ) : (
         <>
-          <nav className="ruby-steps" aria-label="Production steps">
-            {(["select", "review", "produce"] as const).map((step, index) => (
-              <span key={step} aria-current={phase === step ? "step" : undefined}>
-                <span>{index + 1}</span>
-                {step === "select" ? "Choose" : step === "review" ? "Review" : "Produce"}
-              </span>
-            ))}
-          </nav>
           {phase === "select" && (
             <RubySelection
               releases={releases}
@@ -516,16 +560,14 @@ export default function RubyAdmin() {
         </p>
       )}
       <footer className="ruby-admin-footer">
-        {client && (
+        {client && !client.connection.simulated && (
           <div className="ruby-support">
-            {!client.connection.simulated && (
-              <RubyDiagnostics
-                connection={client.connection}
-                receipts={visibleReceipts}
-                disabled={Boolean(busy)}
-                rubyUrl={rubyUrl}
-              />
-            )}
+            <RubyDiagnostics
+              connection={client.connection}
+              receipts={visibleReceipts}
+              disabled={Boolean(busy)}
+              rubyUrl={rubyUrl}
+            />
           </div>
         )}
       </footer>

@@ -1,9 +1,10 @@
+import { purchaseSchema, type Purchase } from "../lib/receipt.ts";
 import { createHash } from "node:crypto";
 
 import { badgeStock, badgeStockChanges, badgeStockPublications } from "../server/db/index.ts";
 import type { Db } from "../server/db/index.ts";
 import { DISCORD_GUILD_ID } from "../server/platform.ts";
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, or, like } from "drizzle-orm";
 
 import { includesMaterial, reviewMaterials, stockPlanSchema } from "./contracts.ts";
 import type { BadgeMaterial, CuttingSheet, Review, SheetBatch, StockPlan } from "./contracts.ts";
@@ -71,6 +72,19 @@ class BadgeInventory {
   private readonly db: Db;
   constructor(db: Db) {
     this.db = db;
+  }
+
+  async overview() {
+    const records = await this.db
+      .select()
+      .from(badgeStock)
+      .orderBy(asc(badgeStock.materialId), asc(badgeStock.widthIn));
+    const changes = await this.db
+      .select()
+      .from(badgeStockChanges)
+      .orderBy(desc(badgeStockChanges.createdAt), desc(badgeStockChanges.id))
+      .limit(100);
+    return { items: await this.withReservations(records), changes };
   }
 
   async acrylic(batch: SheetBatch = []): Promise<StockItem[]> {
@@ -356,71 +370,108 @@ class BadgeInventory {
   }
 
   private async change(request: InventoryRequest, action: Mutation): Promise<InventoryResponse> {
+    return this.db.transaction((tx) =>
+      this.changeInTransaction(tx, request.actor, request.interactionId, action),
+    );
+  }
+
+  async receive(purchase: Purchase, actor: InventoryRequest["actor"]) {
+    const { items, digest, reference } = purchaseSchema.parse(purchase);
+    const key = reference
+      ? "receipt:" + createHash("sha256").update(reference).digest("hex")
+      : "file:" + digest;
+    // Both the file and its order identifier are unique, including a second
+    // scan of the same document. Every line commits in the same transaction.
     return this.db.transaction(async (tx) => {
-      const [receipt] = await tx
-        .select()
+      const existing = await tx
+        .select({ id: badgeStockChanges.id })
         .from(badgeStockChanges)
-        .where(eq(badgeStockChanges.id, request.interactionId))
+        .where(
+          or(eq(badgeStockChanges.id, key + ":0"), like(badgeStockChanges.note, "% · " + digest)),
+        )
         .limit(1);
-      if (receipt) {
-        const [item] = await tx.select().from(badgeStock).where(eq(badgeStock.id, receipt.itemId));
-        if (!item)
-          throw new InventoryError(
-            "This material is unavailable. Run the inventory command again.",
-          );
-        return {
-          items: [stockItemSchema.parse({ ...item, quantity: receipt.after })],
-          changes: [stockChangeSchema.parse(receipt)],
-        };
+      if (existing.length)
+        throw new InventoryError("This receipt was already imported. Stock is unchanged.");
+      const changes = [];
+      for (const [index, line] of items.entries()) {
+        const result = await this.changeInTransaction(tx, actor, key + ":" + index, {
+          ...line,
+          kind: "add",
+          note: "Receipt " + (reference || digest.slice(0, 8)) + " · " + digest,
+        });
+        changes.push(...result.changes);
       }
-      const id = action.kind === "add" ? itemId(action) : action.itemId;
-      const now = Date.now();
-      if (action.kind === "add")
-        await tx
-          .insert(badgeStock)
-          .values({ id, ...canonicalSpec(action), quantity: 0, updatedAt: now })
-          .onConflictDoNothing();
-      const [item] = await tx.select().from(badgeStock).where(eq(badgeStock.id, id));
-      if (!item) throw new InventoryError("Choose a material from the inventory suggestions.");
-      const after =
-        action.kind === "set"
-          ? action.quantity
-          : item.quantity + (action.kind === "use" ? -action.quantity : action.quantity);
-      if (after < 0)
-        throw new InventoryError(
-          `You have ${item.quantity} sheets of this material. Check the count before recording more use.`,
-        );
-      if (after > 10_000)
-        throw new InventoryError("The count cannot exceed 10,000 sheets. Check the quantity.");
-      const reserved = (await reservedCounts(tx)).get(id) ?? 0;
-      if (after < reserved)
-        throw new InventoryError(
-          "These sheets are reserved for files being published. Retry that publication before changing this count.",
-        );
-      const [changed] = await tx
-        .update(badgeStock)
-        .set({ quantity: after, updatedAt: now })
-        .where(and(eq(badgeStock.id, id), eq(badgeStock.quantity, item.quantity)))
-        .returning();
-      if (!changed)
-        throw new InventoryError("Someone changed this count. Check inventory and try again.");
-      const change = {
-        id: request.interactionId,
-        itemId: id,
-        operation: action.kind,
-        before: item.quantity,
-        after,
-        actorId: request.actor.id,
-        username: request.actor.username,
-        note: action.note,
-        createdAt: now,
-      };
-      await tx.insert(badgeStockChanges).values(change);
-      return {
-        items: [stockItemSchema.parse({ ...changed, reserved })],
-        changes: [stockChangeSchema.parse(change)],
-      };
+      return { changes, items: [] };
     });
+  }
+
+  private async changeInTransaction(
+    tx: Parameters<Parameters<Db["transaction"]>[0]>[0],
+    actor: InventoryRequest["actor"],
+    interactionId: string,
+    action: Mutation,
+  ) {
+    const [receipt] = await tx
+      .select()
+      .from(badgeStockChanges)
+      .where(eq(badgeStockChanges.id, interactionId))
+      .limit(1);
+    if (receipt) {
+      const [item] = await tx.select().from(badgeStock).where(eq(badgeStock.id, receipt.itemId));
+      if (!item)
+        throw new InventoryError("This material is unavailable. Run the inventory command again.");
+      return {
+        items: [stockItemSchema.parse({ ...item, quantity: receipt.after })],
+        changes: [stockChangeSchema.parse(receipt)],
+      };
+    }
+    const id = action.kind === "add" ? itemId(action) : action.itemId;
+    const now = Date.now();
+    if (action.kind === "add")
+      await tx
+        .insert(badgeStock)
+        .values({ id, ...canonicalSpec(action), quantity: 0, updatedAt: now })
+        .onConflictDoNothing();
+    const [item] = await tx.select().from(badgeStock).where(eq(badgeStock.id, id));
+    if (!item) throw new InventoryError("Choose a material from the inventory suggestions.");
+    const after =
+      action.kind === "set"
+        ? action.quantity
+        : item.quantity + (action.kind === "use" ? -action.quantity : action.quantity);
+    if (after < 0)
+      throw new InventoryError(
+        `You have ${item.quantity} sheets of this material. Check the count before recording more use.`,
+      );
+    if (after > 10_000)
+      throw new InventoryError("The count cannot exceed 10,000 sheets. Check the quantity.");
+    const reserved = (await reservedCounts(tx)).get(id) ?? 0;
+    if (after < reserved)
+      throw new InventoryError(
+        "These sheets are reserved for files being published. Retry that publication before changing this count.",
+      );
+    const [changed] = await tx
+      .update(badgeStock)
+      .set({ quantity: after, updatedAt: now })
+      .where(and(eq(badgeStock.id, id), eq(badgeStock.quantity, item.quantity)))
+      .returning();
+    if (!changed)
+      throw new InventoryError("Someone changed this count. Check inventory and try again.");
+    const change = {
+      id: interactionId,
+      itemId: id,
+      operation: action.kind,
+      before: item.quantity,
+      after,
+      actorId: actor.id,
+      username: actor.username,
+      note: action.note,
+      createdAt: now,
+    };
+    await tx.insert(badgeStockChanges).values(change);
+    return {
+      items: [stockItemSchema.parse({ ...changed, reserved })],
+      changes: [stockChangeSchema.parse(change)],
+    };
   }
 }
 

@@ -1,3 +1,4 @@
+import { purchaseSchema } from "@/lib/receipt";
 import { InventoryError, createBadgeInventory } from "@/workflow/inventory";
 import { inventoryActionSchema } from "@/workflow/inventory-contracts";
 import { identity, sameOrigin } from "@/server/web-auth";
@@ -10,9 +11,19 @@ export async function POST(req: Request) {
   const actor = await identity();
   if (!actor?.organizer) return denied();
   try {
+    const body = await req.json();
+    if (body?.kind === "overview")
+      return Response.json(await createBadgeInventory(getDb()).overview());
+    if (body?.kind === "receipt") {
+      const result = await createBadgeInventory(getDb()).receive(
+        purchaseSchema.parse(body.purchase),
+        actor.person,
+      );
+      return Response.json(result);
+    }
     const { action, interactionId } = z
       .object({ action: inventoryActionSchema, interactionId: z.string().regex(/^\d{17,20}$/) })
-      .parse(await req.json());
+      .parse(body);
     return Response.json(
       await createBadgeInventory(getDb()).execute({
         action,

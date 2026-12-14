@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ph/button";
+import { Button } from "@/components/ui/controls";
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
@@ -153,7 +153,7 @@ export default function RubyPlayer({
   return (
     <>
       <div className="ruby-player-heading">
-        <h1>{complete ? "Batch complete" : "Produce"}</h1>
+        <h2>{complete ? "Batch complete" : "Job queue"}</h2>
         <Button
           className={complete ? "ruby-primary" : "ruby-text-button"}
           onClick={canEdit ? onEdit : onNew}
@@ -163,7 +163,7 @@ export default function RubyPlayer({
         </Button>
       </div>
       <div className="ruby-player">
-        <aside className="ruby-playlist">
+        <aside className="ruby-playlist kb-card">
           <div className="ruby-section-heading">
             <h2>Jobs</h2>
             <span>
@@ -174,6 +174,7 @@ export default function RubyPlayer({
             {entries.map((entry, index) => (
               <li key={`${entry.file.digest}:${entry.file.file.name}`}>
                 <Button
+                  variant="ghost"
                   className={selected === index ? "selected" : ""}
                   aria-pressed={selected === index}
                   onClick={() => setSelection(index)}
@@ -209,7 +210,7 @@ export default function RubyPlayer({
             </Button>
           )}
         </aside>
-        <section className="ruby-player-main" aria-label="Laser player">
+        <section className="ruby-player-main kb-card" aria-label="Laser player">
           {placingStamp && simulatedJob && file ? (
             <RubyStampPlacement
               key={simulatedJob.id}
@@ -338,14 +339,14 @@ export default function RubyPlayer({
                         : "Start batch"}
                 </Button>
               ) : (
-                <a
+                <Button
                   href={rubyUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="ruby-button ruby-primary"
                 >
-                  Open in Ruby ↗
-                </a>
+                  Open in Ruby
+                </Button>
               )}
               <p className="ruby-help">
                 {simulation

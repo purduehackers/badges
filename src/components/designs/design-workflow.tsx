@@ -7,10 +7,10 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTask } from "@/lib/use-task";
-import { Button } from "@/components/ph/button";
-import { DitherButton } from "@/components/ph/dither-button";
+import { Button } from "@/components/ui/controls";
+
 import { Field } from "@/components/ph/field";
-import { Input } from "@/components/ph/input";
+import { Input } from "@/components/ui/controls";
 import { Checkbox } from "@/components/ph/checkbox";
 import { Badge } from "@/components/ph/badge";
 import { DesignFiles, SheetPicker, CheckResults } from "./design-inputs";
@@ -264,9 +264,9 @@ export default function DesignWorkflow() {
     (e) => e.version === draft.version && e.date === draft.date,
   );
   return (
-    <main className="design-workflow">
+    <main className="design-workflow kb-page">
       <header className="page-heading">
-        <h1 className="ph-headline">Badge workshop</h1>
+        <h1 className="ph-headline">Badge design</h1>
         <div className="workshop-intro">
           <p>Prepare artwork, check the previews and arrange your sheets.</p>
           {draft.files.badge && (
@@ -410,7 +410,8 @@ export default function DesignWorkflow() {
                 onChange={(sheets) => change({ sheets, confirmed: false, layout: undefined })}
               />
               <div className="step-actions">
-                <DitherButton
+                <Button
+                  variant="primary"
                   disabled={
                     disabled ||
                     !draft.files.badge ||
@@ -422,7 +423,7 @@ export default function DesignWorkflow() {
                   onClick={() => void run("Checking files…", check)}
                 >
                   Check designs
-                </DitherButton>
+                </Button>
               </div>
             </>
           )}
@@ -482,7 +483,8 @@ export default function DesignWorkflow() {
                 >
                   Change designs or acrylic
                 </Button>
-                <DitherButton
+                <Button
+                  variant="primary"
                   disabled={
                     disabled ||
                     !draft.confirmed ||
@@ -496,7 +498,7 @@ export default function DesignWorkflow() {
                   }
                 >
                   Confirm designs
-                </DitherButton>
+                </Button>
               </div>
             </>
           )}
@@ -614,12 +616,13 @@ export default function DesignWorkflow() {
                 >
                   Back
                 </Button>
-                <DitherButton
+                <Button
+                  variant="primary"
                   disabled={disabled || !draft.sheets.length}
                   onClick={() => void run("Arranging badges…", arrange)}
                 >
                   Arrange badges
-                </DitherButton>
+                </Button>
               </div>
             </>
           )}
@@ -698,12 +701,13 @@ export default function DesignWorkflow() {
                 >
                   Change quantity or sheets
                 </Button>
-                <DitherButton
+                <Button
+                  variant="primary"
                   disabled={disabled || Boolean(draft.layout.shortfall)}
                   onClick={() => void run("Preparing cutting files…", prepare)}
                 >
                   Continue to production
-                </DitherButton>
+                </Button>
               </div>
             </>
           )}

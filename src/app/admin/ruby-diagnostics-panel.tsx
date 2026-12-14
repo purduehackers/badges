@@ -1,6 +1,6 @@
 "use client";
 
-import { Button } from "@/components/ph/button";
+import { Button } from "@/components/ui/controls";
 
 import { useState } from "react";
 import { collectRuby, downloadReport, type RubyReport } from "@/lib/ruby-diagnostics";
@@ -56,7 +56,7 @@ export default function RubyDiagnostics({
       {rubyUrl && (
         <p>
           <a className="ruby-text-link" href={rubyUrl} target="_blank" rel="noreferrer">
-            Open Ruby ↗
+            Open Ruby
           </a>
         </p>
       )}

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { BadgeEvent } from "@/workflow/contracts";
-import { Button } from "../ph/button";
+import { Button } from "../ui/controls";
 import { Checkbox } from "../ph/checkbox";
 export function Attendance({ event }: { event?: BadgeEvent }) {
   const [count, set] = useState<number>();

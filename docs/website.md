@@ -64,6 +64,16 @@ Design drafts and generated files live in IndexedDB on the current browser. Crea
 
 `/admin/produce` accepts the prepared batch, published releases, or existing cutting files. The saved Ruby connection, upload receipts, cross-tab lock, profile selection, and queue reconciliation remain the production boundary. Production only queues after explicit confirmation. Physical jobs still start from Ruby's Produce screen; the simulated device runs entirely in the browser.
 
+## Stock and receipts
+
+At `/admin/inventory`, organizers can add sheets, record usage or correct a quantity after a physical count. History shows the actor, before and after counts and note. Available sheets exclude reservations. Practice mode saves a separate inventory in this browser.
+
+Drop a PDF, PNG, JPEG, WebP, CSV or text invoice up to 15 MB. The browser reads text with PDF.js and uses Tesseract for images and scanned pages. Clear text orders with a reference and identified materials, quantities, dimensions and thicknesses add stock automatically. Turn off **Auto-add clear receipts** to review every order. Scans and uncertain matches always open the editable review. Check the rows against the receipt before confirming.
+
+Only the structured order, reference and file hash go to shared inventory. The server records all lines in a single transaction and rejects repeat file hashes or references. The original file and extracted text stay on the device.
+
 ## Interface
 
-All routes share the dark Purdue Hackers theme and copied React components from [ph/components](https://components.purduehackers.com). `src/app/ph.css` is the official theme; `src/components/ph` contains the copied components and their styles. Application CSS supplies layout, not another brand palette. The standalone `/viewer` shares the renderer, and existing `/?badge=` links remain valid.
+The workshop uses [Kobra](https://kobra.systems/) navigation and compact Base UI controls with the Purdue Hackers typefaces and pixel icons. `scripts/admin-assets.ts` checks the pinned public menu source during installation and builds. A local navigation fallback supports offline use. The script also copies PDF and OCR workers from installed dependencies into the public directory.
+
+The standalone `/viewer` shares the renderer, and existing `/?badge=` links remain valid.

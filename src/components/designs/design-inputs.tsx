@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { Button } from "@/components/ph/button";
-import { Input } from "@/components/ph/input";
+import { Icon } from "@/components/ph/icon";
+import { Button, Input } from "@/components/ui/controls";
 import { Field } from "@/components/ph/field";
 import {
   materialDescription,
@@ -51,33 +51,39 @@ export function DesignFiles({
               <label className="ph-subheadline" htmlFor={`upload-${role}`}>
                 {role === "badge" ? "Badge SVG" : "Stamp SVG"}
               </label>
-              <p className="file-name">{files[role]?.name ?? `Upload your ${role}`}</p>
-              {checks?.[role]?.preview && (
-                <Image
-                  className="upload-art"
-                  src={checks[role]!.preview}
-                  alt={`${role} artwork`}
-                  width={420}
-                  height={420}
-                  unoptimized
+              <div className="kb-drop">
+                {!checks?.[role]?.preview && <Icon name="upload" />}
+                <strong className="file-name">
+                  {files[role]?.name ?? `Drop ${role} SVG or choose file`}
+                </strong>
+                {checks?.[role]?.preview && (
+                  <Image
+                    className="upload-art"
+                    src={checks[role]!.preview}
+                    alt={`${role} artwork`}
+                    width={420}
+                    height={420}
+                    unoptimized
+                  />
+                )}
+                <input
+                  id={`upload-${role}`}
+                  aria-label={role === "badge" ? "Badge SVG" : "Stamp SVG"}
+                  type="file"
+                  accept=".svg,image/svg+xml"
+                  disabled={busy}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (!file) return;
+                    setError("");
+                    void file
+                      .text()
+                      .then((svg) => onUpload(role, { name: file.name, svg }))
+                      .catch(() => setError(`Could not open ${file.name}. Upload it again.`));
+                  }}
                 />
-              )}
-              <input
-                id={`upload-${role}`}
-                type="file"
-                accept=".svg,image/svg+xml"
-                disabled={busy}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  setError("");
-                  void file
-                    .text()
-                    .then((svg) => onUpload(role, { name: file.name, svg }))
-                    .catch(() => setError(`Could not open ${file.name}. Upload it again.`));
-                }}
-              />
+              </div>
               <p className="help">
                 {role === "badge"
                   ? "Your finished design, with red cutting lines."

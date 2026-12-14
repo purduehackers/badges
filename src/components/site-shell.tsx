@@ -6,6 +6,7 @@ import { Footer } from "./ph/footer";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  if (path.startsWith("/admin")) return <div className="kb-shell">{children}</div>;
   return (
     <div className="site-shell">
       <a href="#main" className="skip-link">
