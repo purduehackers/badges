@@ -1,5 +1,7 @@
 "use client";
 
+import { handoffRequest, ShareDesign } from "./handoff";
+import { Publish, Attendance } from "./publish";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -13,6 +15,7 @@ import { Checkbox } from "@/components/ph/checkbox";
 import { Badge } from "@/components/ph/badge";
 import { DesignFiles, SheetPicker, CheckResults } from "./design-inputs";
 import {
+  handoffInput,
   designRequest,
   designCatalogSchema,
   designChecksSchema,
@@ -46,6 +49,7 @@ const DesignPreview = dynamic(() => import("@/components/design-preview"), {
 type Phase = "upload" | "review" | "manufacture" | "ready";
 type Draft = {
   files: Partial<DesignPair>;
+  handoff?: { id: string; username: string };
   sheets: DesignSheet[];
   version: string;
   date: string;
@@ -70,6 +74,47 @@ const empty: Draft = {
 };
 
 export default function DesignWorkflow() {
+  const [pending, setPending] = useState("");
+  useEffect(() => {
+    const saved = sessionStorage.getItem("badge-handoff");
+    sessionStorage.removeItem("badge-handoff");
+    if (!location.hash && saved && /^#handoff=[a-f0-9]{64}$/.test(saved))
+      history.replaceState(null, "", location.pathname + saved);
+    const read = () => setPending(location.hash.match(/^#handoff=([a-f0-9]{64})$/)?.[1] || "");
+    read();
+    window.addEventListener("hashchange", read);
+    return () => window.removeEventListener("hashchange", read);
+  }, []);
+  function dismiss() {
+    history.replaceState(null, "", location.pathname);
+    setPending("");
+  }
+  async function openHandoff() {
+    if (
+      draft.files.badge &&
+      !window.confirm("Replace this browser’s design draft with the shared artwork?")
+    )
+      return;
+    const packet = await handoffRequest({ kind: "open", id: pending });
+    const { files, event, sheets } = handoffInput.parse(packet);
+    const checks = await designRequest(files, designChecksSchema);
+    if (!checks.badge.passed || (checks.stamp && !checks.stamp.passed))
+      throw Error("This design needs new checks from its designer.");
+    const next: Draft = {
+      ...empty,
+      files,
+      checks,
+      sheets,
+      version: event.version,
+      date: event.date,
+      phase: "review",
+      handoff: { id: pending, username: packet.designer.username },
+    };
+    await designDraft(next);
+    setRenders({ badge: false, stamp: false });
+    setDraft(next);
+    dismiss();
+  }
   const [draft, setDraft] = useState<Draft>(empty);
   const [catalog, setCatalog] = useState<DesignCatalog>({ events: [], stock: [], notices: [] });
   const [loaded, setLoaded] = useState(false);
@@ -129,15 +174,17 @@ export default function DesignWorkflow() {
   const previews = useMemo<PreviewDesign[]>(
     () =>
       draft.checks && materialId
-        ? criteria.map((role) => ({
-            svg: draft.checks![role].svg,
-            file: { name: draft.checks![role].name },
-            kind: role,
-            materialId: role === "badge" ? materialId : undefined,
-            thicknessMm: role === "badge" ? thicknessMm : STAMP_THICKNESS_MM,
-            mirrored: false,
-            sizeIn: draft.layout?.sizeIn,
-          }))
+        ? criteria
+            .filter((role) => draft.checks?.[role])
+            .map((role) => ({
+              svg: draft.checks![role]!.svg,
+              file: { name: draft.checks![role]!.name },
+              kind: role,
+              materialId: role === "badge" ? materialId : undefined,
+              thicknessMm: role === "badge" ? thicknessMm : STAMP_THICKNESS_MM,
+              mirrored: false,
+              sizeIn: draft.layout?.sizeIn,
+            }))
         : [],
     [draft.checks, materialId, thicknessMm, draft.layout?.sizeIn],
   );
@@ -168,7 +215,10 @@ export default function DesignWorkflow() {
       checks,
       layout: undefined,
       confirmed: false,
-      phase: checks.badge.passed && checks.stamp.passed ? "review" : "upload",
+      phase:
+        checks.badge.passed && (checks.stamp?.passed || draft.files.stampSkipped)
+          ? "review"
+          : "upload",
     });
   }
   async function arrange() {
@@ -206,15 +256,42 @@ export default function DesignWorkflow() {
     );
     await savedBatch(files, "handoff");
     await designDraft(draft);
-    router.push("/admin?batch=prepared");
+    router.push("/admin/produce?batch=prepared");
   }
   const phaseIndex = ["upload", "review", "manufacture", "ready"].indexOf(draft.phase);
   const disabled = !loaded || Boolean(busy);
+  const currentEvent = catalog.events.find(
+    (e) => e.version === draft.version && e.date === draft.date,
+  );
   return (
     <main className="design-workflow">
       <header className="page-heading">
-        <h1 className="ph-headline">Make your mark.</h1>
-        <p>From your badge design to the cutting table.</p>
+        <h1 className="ph-headline">Badge workshop</h1>
+        <div className="workshop-intro">
+          <p>Prepare artwork, check the previews and arrange your sheets.</p>
+          {draft.files.badge && (
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={disabled}
+              onClick={() => {
+                if (
+                  !window.confirm(
+                    "Start a new batch? This clears the current design draft in this browser. Saved production files and published releases stay available.",
+                  )
+                )
+                  return;
+                void run("Starting a new batch…", async () => {
+                  await designDraft(empty);
+                  setDraft(empty);
+                  setRenders({ badge: false, stamp: false });
+                });
+              }}
+            >
+              New batch
+            </Button>
+          )}
+        </div>
       </header>
       <ol className="workflow-steps" aria-label="Badge workflow">
         {["Upload designs", "Check designs", "Arrange badges", "Cutting files"].map(
@@ -230,15 +307,47 @@ export default function DesignWorkflow() {
         <p role="status">Loading your draft…</p>
       ) : (
         <fieldset disabled={disabled}>
+          {pending && (
+            <section className="publication">
+              <h2>Shared badge design</h2>
+              <p>The original designer and organizers can open this draft after signing in.</p>
+              <div className="step-actions">
+                <Button variant="outline" onClick={dismiss}>
+                  Dismiss
+                </Button>
+                <Button onClick={() => void run("Loading shared artwork…", openHandoff)}>
+                  Review shared artwork
+                </Button>
+              </div>
+            </section>
+          )}
+          {draft.handoff && (
+            <p className="notice">
+              Original design by {draft.handoff.username} · Hack Night {draft.version}. Start a new
+              batch to change artwork or event.
+            </p>
+          )}
           {draft.phase === "upload" && (
             <>
               <div className="section-heading">
                 <h2>Your designs</h2>
-                <p>
-                  Upload a badge and stamp. We’ll check the files before you double-check the
-                  designs.
-                </p>
+                <p>Use SVGs with red cutting lines and outlined text.</p>
               </div>
+              <Checkbox
+                checked={Boolean(draft.files.stampSkipped)}
+                disabled={disabled}
+                onChange={(e) =>
+                  change({
+                    files: { badge: draft.files.badge, stampSkipped: e.target.checked },
+                    checks: undefined,
+                    confirmed: false,
+                    layout: undefined,
+                  })
+                }
+              >
+                Badge only · Skip the stamp
+              </Checkbox>
+              <div style={{ height: 16 }} />
               <DesignFiles
                 files={draft.files}
                 checks={draft.checks}
@@ -305,7 +414,7 @@ export default function DesignWorkflow() {
                   disabled={
                     disabled ||
                     !draft.files.badge ||
-                    !draft.files.stamp ||
+                    (!draft.files.stamp && !draft.files.stampSkipped) ||
                     !draft.sheets.length ||
                     !/^\d+\.\d+$/.test(draft.version) ||
                     !draft.date
@@ -322,8 +431,8 @@ export default function DesignWorkflow() {
               <div className="section-heading">
                 <h2>Check your designs</h2>
                 <p>
-                  Check the version, date, readability, and thin connections. Make sure the stamp
-                  impression looks right.
+                  Check the version, date, readability, and thin connections.{" "}
+                  {!draft.files.stampSkipped && "Check the stamp impression."}
                 </p>
               </div>
               <dl className="design-facts">
@@ -338,7 +447,15 @@ export default function DesignWorkflow() {
                   </dd>
                 </div>
               </dl>
-              <div className="design-pair render-pair">
+              {draft.handoff && (
+                <SheetPicker
+                  catalog={catalog}
+                  sheets={draft.sheets}
+                  busy={disabled}
+                  onChange={(sheets) => change({ sheets, confirmed: false, layout: undefined })}
+                />
+              )}
+              <div className="design-pair render-pair" key={draft.handoff?.id}>
                 {previews.map((file) => (
                   <figure key={file.kind}>
                     <figcaption>{file.file.name}</figcaption>
@@ -355,12 +472,12 @@ export default function DesignWorkflow() {
                 disabled={disabled}
                 onChange={(e) => change({ confirmed: e.target.checked })}
               >
-                I checked both designs. They’re ready to make.
+                I checked the artwork, version and date.
               </Checkbox>
               <div className="step-actions">
                 <Button
                   variant="outline"
-                  disabled={disabled}
+                  disabled={disabled || Boolean(draft.handoff)}
                   onClick={() => change({ phase: "upload", confirmed: false, layout: undefined })}
                 >
                   Change designs or acrylic
@@ -370,9 +487,9 @@ export default function DesignWorkflow() {
                     disabled ||
                     !draft.confirmed ||
                     !materialId ||
-                    previews.length !== 2 ||
+                    previews.length !== (draft.files.stampSkipped ? 1 : 2) ||
                     !renders.badge ||
-                    !renders.stamp
+                    (!draft.files.stampSkipped && !renders.stamp)
                   }
                   onClick={() =>
                     void run("Saving designs…", () => checkpoint({ phase: "manufacture" }))
@@ -395,6 +512,21 @@ export default function DesignWorkflow() {
                 <Badge color="lime">Automatic QA passed</Badge>
                 <Badge color="lime">Manual QA passed</Badge>
               </div>
+              <Attendance
+                event={catalog.events.find(
+                  (e) => e.version === draft.version && e.date === draft.date,
+                )}
+              />
+              {currentEvent && !draft.handoff && (
+                <ShareDesign
+                  input={{
+                    event: currentEvent,
+                    files: draft.files,
+                    sheets: draft.sheets,
+                    confirmed: draft.confirmed,
+                  }}
+                />
+              )}
               <div className="quantity-presets">
                 {[80, 90, 100].map((count) => (
                   <Button
@@ -466,7 +598,10 @@ export default function DesignWorkflow() {
                     sheets,
                     layout: undefined,
                     ...(changedMaterial
-                      ? { phase: sheets.length ? "review" : "upload", confirmed: false }
+                      ? {
+                          phase: sheets.length || draft.handoff ? "review" : "upload",
+                          confirmed: false,
+                        }
                       : {}),
                   });
                 }}
@@ -532,8 +667,27 @@ export default function DesignWorkflow() {
                 ))}
               </div>
               <p className="help">
-                Cutting files include the mirrored stamp. Downloads don’t change inventory.
+                {draft.files.stamp ? "Cutting files include the mirrored stamp. " : ""}Downloads
+                don’t change inventory.
               </p>
+              {!draft.layout.shortfall && draft.layout.id && (
+                <Publish
+                  key={draft.layout.id}
+                  layoutId={draft.layout.id}
+                  handoff={draft.handoff}
+                  event={catalog.events.find(
+                    (e) => e.version === draft.version && e.date === draft.date,
+                  )}
+                  input={{
+                    ...draft.files,
+                    confirmed: draft.confirmed,
+                    target: Number(draft.target),
+                    minSizeIn: Number(draft.min),
+                    maxSizeIn: Number(draft.max),
+                    sheets: draft.sheets,
+                  }}
+                />
+              )}
               <div className="step-actions">
                 <Button
                   variant="outline"

@@ -120,8 +120,8 @@ export function createWorker(
         throw new Error("Unsupported badge job.");
     }
   }
-  async function process(): Promise<boolean> {
-    const job = await store.claim();
+  async function process(reviewId?: string): Promise<boolean> {
+    const job = await store.claim(false, reviewId);
     if (!job) return false;
     const stored = await store.get(job.reviewId);
     if (!stored || stored.review.generation !== job.generation) {

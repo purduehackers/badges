@@ -137,7 +137,10 @@ class BadgeRepository {
         document,
         createdAt: Date.now(),
       });
-      for (const kind of new Set([...input.jobs, "render"]))
+      // Web batches have no Discord thread or card delivery.
+      for (const kind of new Set(
+        input.review.threadId.startsWith("web:") ? input.jobs : [...input.jobs, "render"],
+      ))
         await tx
           .insert(badgeJobs)
           .values({
@@ -151,7 +154,7 @@ class BadgeRepository {
       return true;
     });
   }
-  async claim(render = false) {
+  async claim(render = false, reviewId?: string) {
     const now = Date.now();
     // Different revisions of the same review must not publish concurrently.
     // Card delivery can run alongside business work, but not another card delivery.
@@ -168,6 +171,7 @@ class BadgeRepository {
         and(
           eq(badgeJobs.state, "pending"),
           render ? eq(badgeJobs.kind, "render") : sql`${badgeJobs.kind} != 'render'`,
+          reviewId ? eq(badgeJobs.reviewId, reviewId) : undefined,
           lte(badgeJobs.availableAt, now),
           lte(badgeJobs.leaseUntil, now),
           idle,

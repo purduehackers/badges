@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: { default: "Badges · Purdue Hackers", template: "%s · Purdue Hackers" },
   icons: { icon: "/ph.svg" },
-  description: "Design, check, and make Hack Night badges and stamps.",
+  description: "Explore the Hack Night badge collection, designers, stamps and original files.",
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

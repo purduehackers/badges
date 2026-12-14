@@ -1,10 +1,16 @@
 import type { Metadata } from "next";
-import RubyAdmin from "./ruby-admin";
+import DesignWorkflow from "@/components/designs/design-workflow";
+import { redirect } from "next/navigation";
 export const metadata: Metadata = {
-  title: "Badge production",
+  title: "Badge admin",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
 };
-export default function AdminPage() {
-  return <RubyAdmin />;
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ batch?: string }>;
+}) {
+  if ((await searchParams).batch === "prepared") redirect("/admin/produce?batch=prepared");
+  return <DesignWorkflow />;
 }

@@ -252,7 +252,7 @@ export default function RubyAdmin() {
       : await savedBatch(undefined, value.simulated ? "simulated" : "current");
     if (incoming.length) await savedBatch(incoming, value.simulated ? "simulated" : "current");
     handoff.current = false;
-    window.history.replaceState({}, "", "/admin");
+    window.history.replaceState({}, "", "/admin/produce");
     setFiles(saved);
     batchId.current = saved.length ? saved[0].batchId : crypto.randomUUID();
     localStorage.setItem(

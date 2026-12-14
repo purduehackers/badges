@@ -43,7 +43,8 @@ export function Navbar({ links, homeHref = "/", tone, current, className }: Navb
           aria-label="Purdue Hackers home"
           className="inline-flex text-current transition-opacity hover:opacity-70"
         >
-          <Glider className="size-8" />
+          <Glider className="size-7 text-[#fcd202]" />
+          <span className="ml-3 text-xl font-semibold tracking-tight">Purdue Hackers</span>
         </a>
         <nav className="hidden gap-8 md:flex">
           {links.map((l) => (

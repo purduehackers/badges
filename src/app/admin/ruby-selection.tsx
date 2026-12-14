@@ -40,7 +40,7 @@ export default function RubySelection({
       </div>
       <p className="ruby-create-link">
         Starting with individual badge and stamp designs?{" "}
-        <Button href="/" variant="outline" size="sm">
+        <Button href="/admin" variant="outline" size="sm">
           Create cutting files
         </Button>
       </p>

@@ -5,7 +5,7 @@ meta:
 
 # Configure the badge service
 
-The Next.js deployment serves the viewer and badge API together. Wack Hacker calls its authenticated HTTP endpoints; the service never signs in to Discord. [The workflow architecture](workflow.md) explains the ownership and confirmation boundaries.
+The Next.js deployment serves the collection, workshop, viewer and badge API. Wack Hacker calls authenticated HTTP endpoints. The workshop uses [Discord OAuth](website.md#sign-in-handoff-and-publishing) for user identity and role checks. [The workflow architecture](workflow.md) explains the ownership and confirmation boundaries.
 
 ## Commands and processes
 
@@ -36,6 +36,7 @@ Set these values in the badge service environment. Keep the API secret identical
 | `BADGES_PUBLIC_URL`                                                     | Public service origin for signed 3D preview links          |
 | `TURSO_DATABASE_URL`                                                    | Badge database URL; local development also accepts `file:` |
 | `TURSO_AUTH_TOKEN`                                                      | Turso authentication token when required                   |
+| `BADGES_DISCORD_CLIENT_ID`, `BADGES_DISCORD_CLIENT_SECRET`              | Discord OAuth for the web workshop                         |
 | `PAYLOAD_CMS_API_KEY`                                                   | Read event details and RSVP counts                         |
 | `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID` | GitHub App access to `purduehackers/badge-designs`         |
 | `PHACK_TOKEN`                                                           | Create badge shortlinks through the phack.rs API           |

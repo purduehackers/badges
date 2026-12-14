@@ -61,6 +61,17 @@ function assertUnlocked(review: Review) {
     throw new Error("Publication is locked while these files are being saved.");
 }
 
+export function confirmations(review: Review, person: Person) {
+  return remainingCriteria(review).map((criterion) => ({
+    criterion,
+    context: designHash(review, criterion),
+    verdict: "approve" as const,
+    reviewer: person,
+    note: "",
+    at: new Date().toISOString(),
+  }));
+}
+
 class BadgeService {
   private readonly repository: BadgeStore;
   private readonly cms: Cms;
@@ -213,14 +224,7 @@ class BadgeService {
       }
       case "confirm": {
         await assertCurrentEvent(review, this.cms);
-        const confirmed = remainingCriteria(review).map((criterion) => ({
-          criterion,
-          context: designHash(review, criterion),
-          verdict: "approve" as const,
-          reviewer: actor.person,
-          note: "",
-          at: new Date().toISOString(),
-        }));
+        const confirmed = confirmations(review, actor.person);
         const sheetBatch =
           review.sheetBatch ?? (await this.inventory.defaultBatch(reviewMaterials(review)));
         return {

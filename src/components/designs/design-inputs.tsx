@@ -44,45 +44,47 @@ export function DesignFiles({
   return (
     <>
       <div className="design-pair">
-        {criteria.map((role) => (
-          <section className="design-upload" key={role}>
-            <label className="ph-subheadline" htmlFor={`upload-${role}`}>
-              {role === "badge" ? "Badge SVG" : "Stamp SVG"}
-            </label>
-            <p className="file-name">{files[role]?.name ?? `Upload your ${role}`}</p>
-            {checks?.[role].preview && (
-              <Image
-                className="upload-art"
-                src={checks[role].preview}
-                alt={`${role} artwork`}
-                width={420}
-                height={420}
-                unoptimized
+        {criteria
+          .filter((role) => role === "badge" || !files.stampSkipped)
+          .map((role) => (
+            <section className="design-upload" key={role}>
+              <label className="ph-subheadline" htmlFor={`upload-${role}`}>
+                {role === "badge" ? "Badge SVG" : "Stamp SVG"}
+              </label>
+              <p className="file-name">{files[role]?.name ?? `Upload your ${role}`}</p>
+              {checks?.[role]?.preview && (
+                <Image
+                  className="upload-art"
+                  src={checks[role]!.preview}
+                  alt={`${role} artwork`}
+                  width={420}
+                  height={420}
+                  unoptimized
+                />
+              )}
+              <input
+                id={`upload-${role}`}
+                type="file"
+                accept=".svg,image/svg+xml"
+                disabled={busy}
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  setError("");
+                  void file
+                    .text()
+                    .then((svg) => onUpload(role, { name: file.name, svg }))
+                    .catch(() => setError(`Could not open ${file.name}. Upload it again.`));
+                }}
               />
-            )}
-            <input
-              id={`upload-${role}`}
-              type="file"
-              accept=".svg,image/svg+xml"
-              disabled={busy}
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                event.target.value = "";
-                if (!file) return;
-                setError("");
-                void file
-                  .text()
-                  .then((svg) => onUpload(role, { name: file.name, svg }))
-                  .catch(() => setError(`Could not open ${file.name}. Upload it again.`));
-              }}
-            />
-            <p className="help">
-              {role === "badge"
-                ? "Your finished design, with red cutting lines."
-                : "Upload unmirrored. Black areas engrave away."}
-            </p>
-          </section>
-        ))}
+              <p className="help">
+                {role === "badge"
+                  ? "Your finished design, with red cutting lines."
+                  : "Upload unmirrored. Black areas engrave away."}
+              </p>
+            </section>
+          ))}
       </div>
       {error && (
         <p role="alert" className="notice error">
@@ -97,24 +99,26 @@ export function DesignFiles({
 export function CheckResults({ checks }: { checks: DesignChecks }) {
   return (
     <div className="design-pair">
-      {criteria.map((role) => (
-        <section key={role} className="qa-results">
-          <h2>{role === "badge" ? "Badge" : "Stamp"} file checks</h2>
-          <ul>
-            {checks[role].checks.map((check) => (
-              <li key={check.id}>
-                <span className={check.status === "pass" ? "pass" : "error"}>
-                  {check.status === "pass" ? "✓" : "×"}
-                </span>
-                <span>
-                  {check.label}
-                  {check.guidance && <small>{check.guidance}</small>}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {criteria
+        .filter((role) => checks[role])
+        .map((role) => (
+          <section key={role} className="qa-results">
+            <h2>{role === "badge" ? "Badge" : "Stamp"} file checks</h2>
+            <ul>
+              {checks[role]!.checks.map((check) => (
+                <li key={check.id}>
+                  <span className={check.status === "pass" ? "pass" : "error"}>
+                    {check.status === "pass" ? "✓" : "×"}
+                  </span>
+                  <span>
+                    {check.label}
+                    {check.guidance && <small>{check.guidance}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
     </div>
   );
 }

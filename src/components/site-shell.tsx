@@ -13,11 +13,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       </a>
       <Navbar
         homeHref="/"
-        current={path}
+        current={path.startsWith("/admin") ? "/admin" : path}
         tone="dark"
         links={[
-          { label: "Design badges", href: "/" },
-          { label: "Produce", href: "/admin" },
+          { label: "Collection", href: "/" },
+          { label: "Admin", href: "/admin" },
           { label: "3D viewer", href: "/viewer" },
         ]}
       />

@@ -1,17 +1,12 @@
 import { ZodError } from "zod";
-import { designInput, packingInput, type CheckedDesign } from "@/lib/designs";
-import { stockMaterial } from "@/lib/materials";
+import { validPair, designInput, packingInput, type CheckedDesign } from "@/lib/designs";
+import { webLayout } from "@/server/web-batch";
 import { inspectSvg, renderSvg } from "@/workflow/svg";
 import { prepareDesign } from "@/workflow/manufacturing";
 import { findingGuidance, verificationLabels, failureGuidance } from "@/workflow/presentation";
-import { pack } from "@/workflow/packing";
-import {
-  productionSettings,
-  DEFAULT_BADGE_SIZE_IN,
-  STAMP_SIZE_IN,
-  STAMP_THICKNESS_MM,
-} from "@/workflow/policy";
-import { expandSheets, sheetFileNames } from "@/workflow/sheets";
+
+import { STAMP_SIZE_IN, STAMP_THICKNESS_MM } from "@/workflow/policy";
+import { sheetFileNames } from "@/workflow/sheets";
 import { createBadgeInventory } from "@/workflow/inventory";
 import { getDb } from "@/server/db";
 import { cms } from "@/server/cms";
@@ -86,18 +81,13 @@ export async function POST(request: Request) {
   try {
     const body: unknown = await request.json();
     const pair = designInput.parse(body);
-    const badge = check(pair.badge, "badge"),
-      stamp = check(pair.stamp, "stamp");
+    if (!validPair(pair)) throw Error("Upload a stamp or explicitly select badge only.");
     if (!(body && typeof body === "object" && "target" in body))
-      return Response.json({ badge, stamp });
+      return Response.json({
+        badge: check(pair.badge, "badge"),
+        stamp: pair.stamp ? check(pair.stamp, "stamp") : undefined,
+      });
     const input = packingInput.parse(body);
-    if (!badge.passed || !stamp.passed)
-      throw new Error("Fix the highlighted file checks before arranging your badges.");
-    for (const sheet of input.sheets) {
-      const material = stockMaterial(sheet.material.materialId);
-      if (!material || material.id === "stamp-rubber")
-        throw new Error("Choose acrylic for each sheet.");
-    }
     const assets = new Map<string, Uint8Array>();
     const store = {
       putAsset: async (bytes: Uint8Array) => {
@@ -106,22 +96,11 @@ export async function POST(request: Request) {
         return id;
       },
     };
-    const source = badge.svg;
-    const result = await pack(
-      source,
-      inspectSvg(source, "badge").cuts,
-      {
-        ...productionSettings(),
-        badgeSizeIn: Math.max(input.minSizeIn, Math.min(DEFAULT_BADGE_SIZE_IN, input.maxSizeIn)),
-      },
-      store,
-      expandSheets(input.sheets),
-      { target: input.target, minSizeIn: input.minSizeIn, maxSizeIn: input.maxSizeIn },
-    );
-    const layout = result.layouts[0]!;
+    const result = await webLayout(input, store);
+    const { layout, badge, stamp } = result;
     const names = sheetFileNames(layout.sheetSizes);
-    const { previewSvg } = prepareDesign(badge.svg, "badge", layout.sizeIn);
-    const stampFile = prepareDesign(stamp.svg, "stamp", STAMP_SIZE_IN);
+    const { previewSvg } = prepareDesign(badge.source, "badge", layout.sizeIn);
+    const stampFile = stamp ? prepareDesign(stamp.source, "stamp", STAMP_SIZE_IN) : undefined;
     const files = layout.sheets.map((id, index) => ({
       name: names[index]!,
       svg: Buffer.from(assets.get(id)!).toString("utf8"),
@@ -131,6 +110,7 @@ export async function POST(request: Request) {
       previewSvg,
     }));
     return Response.json({
+      id: result.id,
       count: layout.count,
       sizeIn: layout.sizeIn,
       widthIn: layout.widthIn,
@@ -145,13 +125,17 @@ export async function POST(request: Request) {
       })),
       files: [
         ...files,
-        {
-          name: "stamp.svg",
-          svg: stampFile.svg,
-          kind: "stamp",
-          thicknessMm: STAMP_THICKNESS_MM,
-          previewSvg: stampFile.previewSvg,
-        },
+        ...(stampFile
+          ? [
+              {
+                name: "stamp.svg",
+                svg: stampFile.svg,
+                kind: "stamp",
+                thicknessMm: STAMP_THICKNESS_MM,
+                previewSvg: stampFile.previewSvg,
+              },
+            ]
+          : []),
       ],
     });
   } catch (cause) {

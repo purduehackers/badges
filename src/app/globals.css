@@ -3,7 +3,7 @@
 @import "./admin/ruby-admin.css";
 
 body {
-  background: var(--background);
+  background: #101010;
   color: var(--foreground);
   font-family: var(--ph-font-sans);
   line-height: 1.5;
@@ -72,7 +72,7 @@ input[type="file"]::file-selector-button {
   padding: 8px 12px;
   margin-right: 12px;
   color: var(--foreground);
-  background: var(--background);
+  background: #101010;
   font-family: var(--ph-font-mono);
   cursor: pointer;
 }
@@ -357,4 +357,123 @@ input[type="file"]::file-selector-button {
 .viewer-stage .ruby-design-canvas {
   width: 100%;
   height: 100%;
+}
+.site-shell .ph-nav-link {
+  font: 400 16px/22px var(--ph-font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #bdbdbd;
+}
+.site-shell .ph-nav-link:is(:hover, [aria-current="page"], :focus-visible) {
+  color: #fcd202;
+  background: transparent;
+}
+.admin-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding: 16px 0;
+  border-bottom: 1px solid #414141;
+  font-size: 15px;
+}
+.admin-links a:is(:hover, [aria-current]),
+.admin-links a.login:hover {
+  color: #fcd202;
+}
+.admin-links .login {
+  margin-left: auto;
+  color: #bdbdbd;
+}
+.design-workflow .page-heading {
+  padding: 32px 0;
+}
+.design-workflow .page-heading h1 {
+  font-size: clamp(40px, 5vw, 56px);
+  margin-bottom: 8px;
+}
+.design-workflow .page-heading p,
+.design-workflow .section-heading p {
+  font-size: 16px;
+  color: #bdbdbd;
+}
+.design-workflow .design-upload {
+  background: #1b1b1b;
+  border: 1px dashed #555;
+  padding: 22px;
+  border-radius: 6px;
+}
+.design-upload input[type="file"]::file-selector-button {
+  border-radius: 4px;
+  background: #252525;
+  border-color: #606060;
+}
+.design-workflow .event-picker {
+  max-width: 100%;
+}
+.design-workflow .section-heading {
+  margin-bottom: 18px;
+}
+.design-workflow .help {
+  font-size: 14px;
+  color: #bdbdbd;
+}
+.design-workflow .design-pair {
+  gap: 18px;
+}
+.design-workflow .workflow-steps {
+  margin-bottom: 26px;
+}
+.design-workflow .workflow-steps li[aria-current] {
+  box-shadow: inset 0 -2px #fcd202;
+}
+.design-workflow .stock-list {
+  max-height: 240px;
+  overflow: auto;
+}
+.design-workflow fieldset {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .admin-links {
+    gap: 14px;
+  }
+  .admin-links .login {
+    margin-left: 0;
+  }
+  .design-workflow .design-pair {
+    grid-template-columns: 1fr;
+  }
+  .design-workflow .design-upload {
+    padding: 15px;
+  }
+  .design-workflow .workflow-steps li {
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+.publication {
+  display: grid;
+  gap: 12px;
+  border-block: 1px solid #414141;
+  margin-block: 24px;
+  padding: 24px 0;
+}
+.publication a {
+  text-decoration: underline;
+  color: #fcd202;
+}
+
+.workshop-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.handoff-url {
+  width: 100%;
+  background: var(--background);
+  border: 1px solid var(--border);
+  padding: 10px;
 }

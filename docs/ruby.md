@@ -1,6 +1,6 @@
 # Badge production
 
-Open `/admin` on the BIDC computer running Ruby and its TrayApp. The dark interface uses Purdue Hackers’ PolySans, PixelHackers, glider, and yellow actions.
+Open `/admin/produce` on the BIDC computer running Ruby and its TrayApp. The dark interface uses Purdue Hackers’ PolySans, PixelHackers, glider, and yellow actions.
 
 ## Choose → Review → Produce
 

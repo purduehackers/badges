@@ -1,11 +1,14 @@
 import { Suspense } from "react";
-import DesignWorkflow from "@/components/designs/design-workflow";
+import { Collection } from "@/gallery/collection";
 import ViewerLink from "@/components/viewer-link";
-export default function Home() {
+import { newArtwork } from "@/server/new-artwork";
+export const revalidate = 300;
+export default async function Home() {
+  const additions = await newArtwork();
   return (
     <Suspense>
       <ViewerLink>
-        <DesignWorkflow />
+        <Collection additions={additions} />
       </ViewerLink>
     </Suspense>
   );
