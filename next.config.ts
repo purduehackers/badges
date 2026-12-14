@@ -9,8 +9,7 @@ export default async function nextConfig(): Promise<NextConfig> {
       // Vercel uses remote Turso. Do not require a platform-specific SQLite
       // binding in a function bundle. Local development still supports file:.
       if (isServer && process.env.VERCEL) {
-        config.resolve.alias["@libsql/client$"] = "@libsql/client/http";
-        config.resolve.alias["drizzle-orm/libsql$"] = "drizzle-orm/libsql/http";
+        config.resolve.alias["./badge-driver.ts$"] = "./badge-driver.vercel.ts";
       }
       return config;
     },
