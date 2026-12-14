@@ -41,3 +41,6 @@ yarn-error.log*
 next-env.d.ts
 
 /dist/
+
+/public/receipt-reader/
+/src/components/ui/kobra-navigation.tsx
