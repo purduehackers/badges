@@ -1,5 +1,5 @@
 {
-  "revision": "4203ef346318858e3f6b4c2066c893289ea03002",
+  "revision": "cdde0898b6ad2cf939bb23bb3561aa3328c302b9",
   "entries": [
     {
       "version": "7.11",
@@ -1514,9 +1514,7 @@
       "version": "5.0",
       "date": "2024-08-30",
       "slug": "5.0",
-      "designers": [
-        "Ray"
-      ],
+      "designers": [],
       "contributors": [],
       "status": "",
       "assets": [
