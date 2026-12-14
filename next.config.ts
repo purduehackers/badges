@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 import { rendererSources } from "./scripts/build-renderer.ts";
 
+// File tracing selects the Node WebSocket adapter. Bun resolves the web
+// entry point from the same package even with the HTTP transport.
+const tursoFiles = ["./node_modules/@libsql/isomorphic-ws/**/*", "./node_modules/ws/**/*"];
+
 export default async function nextConfig(): Promise<NextConfig> {
   return {
     typedRoutes: true,
@@ -16,9 +20,15 @@ export default async function nextConfig(): Promise<NextConfig> {
     compiler: { defineServer: await rendererSources() },
     serverExternalPackages: ["@sparticuz/chromium", "@resvg/resvg-js", "puppeteer-core"],
     outputFileTracingIncludes: {
-      "/api/designs": ["./src/server/fonts/*"],
-      "/api/admin/publication": ["./src/server/fonts/*"],
-      "/badges/*": ["./node_modules/@sparticuz/chromium/bin/**/*", "./src/server/fonts/*"],
+      "/api/designs": [...tursoFiles, "./src/server/fonts/*"],
+      "/api/admin/inventory": tursoFiles,
+      "/api/admin/handoff": tursoFiles,
+      "/api/admin/publication": [...tursoFiles, "./src/server/fonts/*"],
+      "/badges/*": [
+        ...tursoFiles,
+        "./node_modules/@sparticuz/chromium/bin/**/*",
+        "./src/server/fonts/*",
+      ],
     },
   };
 }

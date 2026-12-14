@@ -1,5 +1,5 @@
 {
-  "revision": "cdde0898b6ad2cf939bb23bb3561aa3328c302b9",
+  "revision": "c36c3e0c57474c238c37ee7e471c49549b7396ed",
   "entries": [
     {
       "version": "7.11",
@@ -1514,7 +1514,9 @@
       "version": "5.0",
       "date": "2024-08-30",
       "slug": "5.0",
-      "designers": [],
+      "designers": [
+        "Matthew (@hewillyeah)"
+      ],
       "contributors": [],
       "status": "",
       "assets": [

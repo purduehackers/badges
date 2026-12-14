@@ -134,7 +134,9 @@ for (const [i, version] of readdirSync(join(base, "badges")).sort().entries()) {
     day: "2-digit",
   }).format(new Date(dates[id].start));
   const designers = [
-    meta.author.username || meta.designerName,
+    meta.designerName && meta.author.username
+      ? meta.designerName + " (@" + meta.author.username + ")"
+      : meta.author.username || meta.designerName,
     ...meta.contributors.filter((c) => c.role === "designer").map((c) => c.username),
   ].filter((name): name is string => !!name);
   const names = readdirSync(dir, { recursive: true, encoding: "utf8" })
