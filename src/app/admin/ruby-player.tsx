@@ -155,7 +155,7 @@ export default function RubyPlayer({
       <div className="ruby-player-heading">
         <h2>{complete ? "Batch complete" : "Job queue"}</h2>
         <Button
-          className={complete ? "ruby-primary" : "ruby-text-button"}
+          variant={complete ? "primary" : "outline"}
           onClick={canEdit ? onEdit : onNew}
           disabled={busy}
         >
@@ -233,7 +233,6 @@ export default function RubyPlayer({
                 </span>
                 <span>Speedy 400</span>
               </div>
-              <span className="ruby-schematic-label">Drag to rotate</span>
             </div>
           )}
           <div className="ruby-now-playing">

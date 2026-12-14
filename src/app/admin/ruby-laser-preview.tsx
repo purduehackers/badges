@@ -3,14 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { speedy } from "./speedy";
 import { stockMaterial } from "@/lib/materials";
 import type { ProductionFile } from "@/lib/ruby-batch";
 import { RUBY_BED, svgPhysicalSize, type BedPoint } from "@/lib/ruby-bed";
 import { svgImage } from "@/components/design-preview";
 import { STAMP_THICKNESS_MM } from "@/workflow/policy";
 
-type Vector = [number, number, number];
+type View = "Machine" | "Bed" | "Front";
 
 export default function LaserPreview({
   file,
@@ -19,6 +19,8 @@ export default function LaserPreview({
   file?: ProductionFile;
   origin?: BedPoint;
 }) {
+  const orient = useRef<(view: View) => void>(() => {});
+  const [view, select] = useState<View>("Machine");
   const viewport = useRef<HTMLDivElement>(null);
   const [error, setError] = useState(false);
   const originX = origin?.x,
@@ -29,18 +31,23 @@ export default function LaserPreview({
     if (!target) return;
     setError(false);
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#141518");
-    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 1, 10000);
-    camera.position.set(1860, 1800, 2520);
+    const camera = new THREE.OrthographicCamera(-1000, 1000, 1000, -1000, 1, 14000);
+    const poses = {
+      Machine: { eye: [1800, 1580, 3750], y: -60, frame: 2320 },
+      Bed: { eye: [0, 4450, 0.02], y: 0, frame: 1060 },
+      Front: { eye: [0, 925, 4300], y: -325, frame: 1590 },
+    } as const;
+    camera.position.set(...poses.Machine.eye);
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     } catch {
       setError(true);
       return;
     }
     renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.07;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.domElement.setAttribute(
@@ -49,148 +56,58 @@ export default function LaserPreview({
     );
     target.append(renderer.domElement);
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, -80, 0);
+    controls.target.set(0, poses.Machine.y, 0);
+    controls.enableZoom = false;
     controls.enablePan = false;
     controls.minDistance = 1100;
     controls.maxDistance = 4200;
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.update();
     const textures: THREE.Texture[] = [];
-    function box(
-      size: Vector,
-      position: Vector,
-      color: string,
-      parent: THREE.Object3D = scene,
-      radius = 0,
-    ) {
-      const geometry = radius
-        ? new RoundedBoxGeometry(...size, 2, radius)
-        : new THREE.BoxGeometry(...size);
-      const material = new THREE.MeshStandardMaterial({ color, roughness: 0.52, metalness: 0.12 });
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.set(...position);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      parent.add(mesh);
-      return mesh;
+    const { box, key, setLid, cutaway } = speedy(
+      scene,
+      textures,
+      originX !== undefined && originY !== undefined ? { x: originX, y: originY } : undefined,
+    );
+    let frame: number = poses.Machine.frame;
+    let opening = 1;
+    let aspect = 1;
+    let anim = 0;
+    function project() {
+      const span = Math.max(frame, (frame < 1200 ? 1450 : 2050) / aspect);
+      camera.top = span / 2;
+      camera.bottom = -span / 2;
+      camera.left = (-span * aspect) / 2;
+      camera.right = (span * aspect) / 2;
+      camera.updateProjectionMatrix();
     }
-    // Millimeter scale, based on Trotec's 8070 machine overview and technical drawing.
-    // The enclosure is illustrative; the working area and SVG footprint use physical dimensions.
-    box([1380, 710, 870], [0, -375, 0], "#25272b", scene, 16);
-    box([1390, 105, 900], [0, -795, 0], "#191b20", scene, 10);
-    for (const x of [-630, 630]) {
-      box([166, 950, 940], [x, -350, 0], "#d9d9d7", scene, 16);
-      box([150, 15, 900], [x, 125, 0], "#eeeeeb", scene, 5);
-      box([26, 9, 670], [Math.sign(x) * 553, 14, 0], "#999c9e", scene, 2);
-      for (const z of [-355, 355]) box([65, 50, 70], [x, -845, z], "#15171b", scene, 18);
-    }
-    box([1090, 330, 35], [0, -130, 422], "#b91e2c", scene, 12);
-    box([1090, 14, 24], [0, 43, 408], "#761824", scene, 4);
-    box([1090, 70, 35], [0, 76, -405], "#d1d2d2", scene, 7);
-    box([1100, 130, 70], [0, 76, -450], "#dfdfdd", scene, 8);
-    box([1096, 30, 698], [0, -22, 0], "#1c1e20");
-    box([RUBY_BED.width, 10, RUBY_BED.height], [0, 0, 0], "#292c2e");
-    const grid: number[] = [];
-    for (let x = -RUBY_BED.width / 2; x <= RUBY_BED.width / 2; x += 25.4)
-      grid.push(x, 5.2, -RUBY_BED.height / 2, x, 5.2, RUBY_BED.height / 2);
-    for (let z = -RUBY_BED.height / 2; z <= RUBY_BED.height / 2; z += 25.4)
-      grid.push(-RUBY_BED.width / 2, 5.2, z, RUBY_BED.width / 2, 5.2, z);
-    const gridGeometry = new THREE.BufferGeometry();
-    gridGeometry.setAttribute("position", new THREE.Float32BufferAttribute(grid, 3));
-    scene.add(
-      new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ color: "#52565a" })),
-    );
-    // Side rails and carriage. Only a chosen simulator origin positions the pointer.
-    for (const x of [-530, 530]) box([22, 24, 678], [x, 33, 0], "#383b3f", scene, 3);
-    const headX = (originX ?? 50) - RUBY_BED.width / 2;
-    const headZ = (originY ?? 35) - RUBY_BED.height / 2;
-    box([1060, 40, 43], [0, 91, headZ - 25], "#b1b4b7", scene, 3);
-    box([55, 40, 58], [headX, 80, headZ - 12], "#b6212e", scene, 5);
-    box([34, 55, 34], [headX, 39, headZ], "#34373b", scene, 4);
-    if (originX !== undefined) {
-      const pointer = new THREE.Mesh(
-        new THREE.CircleGeometry(4, 24),
-        new THREE.MeshBasicMaterial({ color: "#ff3030" }),
-      );
-      pointer.rotation.x = -Math.PI / 2;
-      pointer.position.set(headX, 10, headZ);
-      scene.add(pointer);
-    }
-    // Right console: recessed display, physical keypad, and emergency stop.
-    const consolePanel = box([108, 12, 260], [630, 140, 150], "#b4b7b9", scene, 6);
-    consolePanel.rotation.x = 0.12;
-    box([88, 9, 130], [630, 150, 150], "#22252a", scene, 5);
-    box([70, 3, 106], [630, 156, 150], "#496d76", scene, 2);
-    for (const x of [607, 630, 653])
-      for (const z of [240, 262]) box([14, 7, 14], [x, 148, z], "#44484c", scene, 4);
-    const stop = new THREE.Mesh(
-      new THREE.CylinderGeometry(16, 16, 20, 24),
-      new THREE.MeshStandardMaterial({ color: "#cf2430" }),
-    );
-    stop.position.set(630, 156, -8);
-    scene.add(stop);
-    box([43, 5, 43], [630, 144, -8], "#d8b72d", scene, 5);
-    // Hinged blue acrylic lid with a solid black frame and front handle.
-    const lid = new THREE.Group();
-    lid.position.set(0, 150, -410);
-    lid.rotation.x = -1.02;
-    scene.add(lid);
-    for (const x of [-554, 554]) box([26, 25, 800], [x, 0, 400], "#1b2025", lid, 4);
-    for (const z of [12, 788]) box([1134, 25, 26], [0, 0, z], "#171b20", lid, 4);
-    const glass = new THREE.Mesh(
-      new THREE.BoxGeometry(1080, 5, 748),
-      new THREE.MeshPhysicalMaterial({
-        color: "#578c9e",
-        metalness: 0,
-        roughness: 0.14,
-        transparent: true,
-        opacity: 0.34,
-        transmission: 0.15,
-        thickness: 5,
-        side: THREE.DoubleSide,
-      }),
-    );
-    glass.position.set(0, 0, 400);
-    lid.add(glass);
-    box([280, 22, 28], [0, 16, 755], "#15191d", lid, 8);
-    const labelCanvas = document.createElement("canvas");
-    labelCanvas.width = 1024;
-    labelCanvas.height = 128;
-    const labelContext = labelCanvas.getContext("2d")!;
-    labelContext.fillStyle = "#f1f1f1";
-    labelContext.font = "italic bold 70px sans-serif";
-    labelContext.fillText("trotec", 12, 88);
-    labelContext.font = "38px sans-serif";
-    labelContext.fillText("SPEEDY 400 FLEXX", 550, 80);
-    const labelTexture = new THREE.CanvasTexture(labelCanvas);
-    labelTexture.colorSpace = THREE.SRGBColorSpace;
-    textures.push(labelTexture);
-    const label = new THREE.Mesh(
-      new THREE.PlaneGeometry(920, 115),
-      new THREE.MeshBasicMaterial({ map: labelTexture, transparent: true }),
-    );
-    label.position.set(0, -130, 441);
-    scene.add(label);
-    const floor = box([4000, 10, 3500], [0, -877, 0], "#1d1f23");
-    floor.material.roughness = 1;
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x525967, 2.6));
-    const key = new THREE.DirectionalLight(0xffffff, 3.3);
-    key.position.set(-800, 2200, 1400);
-    key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
-    Object.assign(key.shadow.camera, {
-      left: -1800,
-      right: 1800,
-      top: 1800,
-      bottom: -1800,
-      near: 1,
-      far: 6000,
-    });
-    key.shadow.bias = -0.0003;
-    scene.add(key);
-    const rim = new THREE.DirectionalLight(0xc4d6ee, 1.5);
-    rim.position.set(1200, 600, -1000);
-    scene.add(rim);
+    orient.current = (v) => {
+      cancelAnimationFrame(anim);
+      const pose = poses[v],
+        now = performance.now(),
+        start = camera.position.clone(),
+        end = new THREE.Vector3(...pose.eye);
+      const from = frame,
+        initial = opening,
+        y0 = controls.target.y;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const step = (time: number) => {
+        const t = reduce ? 1 : Math.min(1, Math.max(0, (time - now) / 520)),
+          ease = t * t * (3 - 2 * t);
+        camera.position.lerpVectors(start, end, ease);
+        controls.target.y = y0 + (pose.y - y0) * ease;
+        opening = initial + ((v === "Front" ? 0 : 1) - initial) * ease;
+        frame = from + (pose.frame - from) * ease;
+        setLid(opening);
+        cutaway(v === "Bed" && ease > 0.55);
+        project();
+        controls.update();
+        draw();
+        if (t < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    select("Machine");
     const draw = () => renderer.render(scene, camera);
     let cancelled = false;
     const footprint = file ? svgPhysicalSize(file.svg) : undefined;
@@ -236,13 +153,14 @@ export default function LaserPreview({
       const { width, height } = target.getBoundingClientRect();
       if (width < 1 || height < 1) return;
       renderer.setSize(width, height, false);
-      camera.aspect = width / Math.max(1, height);
-      camera.updateProjectionMatrix();
+      aspect = width / height;
+      project();
       draw();
     });
     resize.observe(target);
     return () => {
       cancelled = true;
+      cancelAnimationFrame(anim);
       resize.disconnect();
       controls.dispose();
       for (const texture of textures) texture.dispose();
@@ -262,7 +180,25 @@ export default function LaserPreview({
   }, [file, originX, originY]);
   return (
     <div className="ruby-laser-canvas" ref={viewport}>
-      {error && <p>Laser preview unavailable. Your queue is still live.</p>}
+      {error ? (
+        <p>3D preview unavailable. You can still review the files.</p>
+      ) : (
+        <div className="model-camera" role="group" aria-label="Machine view">
+          {(["Machine", "Bed", "Front"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => {
+                select(v);
+                orient.current(v);
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
+      )}
       {!error && file && (
         <span className="ruby-material-scale">
           {!size

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { BatchTrail, batchDate } from "@/components/designs/batch-trail";
 import dynamic from "next/dynamic";
 import { Icon } from "@/components/ph/icon";
 import { Panel, Status } from "@/components/ui/controls";
@@ -132,6 +134,11 @@ export default function RubyAdmin() {
           )
         )
           setPhase("produce");
+        else if (saved[0]?.design) setPhase("review");
+        if (incoming.length) {
+          handoff.current = false;
+          window.history.replaceState({}, "", "/admin/produce");
+        }
       } catch (cause) {
         if (!cancelled) setError(message(cause));
       }
@@ -237,6 +244,7 @@ export default function RubyAdmin() {
   }, [client, phase, files, saveReceipt, refresh]);
 
   async function updateFiles(next: ProductionFile[]) {
+    if (next.some((f) => f.design)) next = next.map((f) => ({ ...f, design: undefined }));
     await savedBatch(next, client?.connection.simulated ? "simulated" : "current");
     setFiles(next);
   }
@@ -269,7 +277,7 @@ export default function RubyAdmin() {
     setDevice(laser);
     setStatusError("");
     setPhase(
-      !value.simulated &&
+      (incoming.length > 0 || !value.simulated) &&
         saved.some((file) =>
           duplicateImport(
             history.current,
@@ -280,7 +288,9 @@ export default function RubyAdmin() {
           ),
         )
         ? "produce"
-        : "select",
+        : incoming.length && saved[0]?.design
+          ? "review"
+          : "select",
     );
   }
   async function disconnect() {
@@ -330,17 +340,36 @@ export default function RubyAdmin() {
       receipt.targetDevice.toLowerCase() === client.connection.targetDevice.toLowerCase(),
   );
 
+  const batch = files[0]?.design;
+  const focus =
+    phase === "produce"
+      ? "Job queue"
+      : !client
+        ? "Connect to Ruby"
+        : phase === "select"
+          ? "Choose cutting files"
+          : "Review batch";
   return (
     <main className="kb-page ruby-admin">
       <header className="kb-title">
         <div>
-          <h1>Trotec Ruby</h1>
+          <h1>{batch && files[0].version ? "Hack Night " + files[0].version : "Trotec Ruby"}</h1>
           <p>
-            {!client
-              ? "Prepare and queue cutting files at the BIDC."
-              : client.connection.simulated
-                ? "Practice run · No files are sent to a device."
-                : displayName + " · " + client.connection.targetDevice}
+            {batch
+              ? [
+                  batchDate(batch.date),
+                  batch.artist,
+                  batch.count + " badges",
+                  batch.sheets + (batch.sheets === 1 ? " sheet" : " sheets"),
+                  files.some((f) => f.kind === "stamp") ? "Stamp" : "Badge only",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : !client
+                ? "Prepare and queue cutting files at the BIDC."
+                : client.connection.simulated
+                  ? "Practice run · No files are sent to a device."
+                  : displayName + " · " + client.connection.targetDevice}
           </p>
         </div>
         <div className="kb-actions">
@@ -373,21 +402,39 @@ export default function RubyAdmin() {
           )}
         </div>
       </header>
-      <ol className="kb-steps" aria-label="Production steps">
-        {["Connect", "Choose files", "Review batch", "Job queue"].map((title, i) => {
-          const current = !client ? 0 : phase === "select" ? 1 : phase === "review" ? 2 : 3;
-          return (
-            <li
-              key={title}
-              data-complete={i < current}
-              aria-current={i === current ? "step" : undefined}
-            >
-              <span>{i < current ? <Icon name="check" /> : i + 1}</span>
-              {title}
-            </li>
-          );
-        })}
-      </ol>
+      {batch ? (
+        <>
+          <BatchTrail step={phase === "produce" ? 5 : 4} />
+          <div className="run-context">
+            <Link href="/admin">
+              <Icon name="arrow-left" />
+              Back to design
+            </Link>
+            <span>
+              {focus} · {files.length} files ready
+            </span>
+            {client?.connection.simulated && (
+              <span>Practice run · No files are sent to a device.</span>
+            )}
+          </div>
+        </>
+      ) : (
+        <ol className="kb-steps" aria-label="Production steps">
+          {["Connect", "Choose files", "Review batch", "Job queue"].map((title, i) => {
+            const current = !client ? 0 : phase === "select" ? 1 : phase === "review" ? 2 : 3;
+            return (
+              <li
+                key={title}
+                data-complete={i < current}
+                aria-current={i === current ? "step" : undefined}
+              >
+                <span>{i < current ? <Icon name="check" /> : i + 1}</span>
+                {title}
+              </li>
+            );
+          })}
+        </ol>
+      )}
       {!client ? (
         <div className="kb-columns">
           <Panel className="machine-card">
@@ -397,14 +444,18 @@ export default function RubyAdmin() {
             </div>
             <div className="machine-stage">
               <Machine file={files[0]} />
-              <span className="ruby-schematic-label">Drag to rotate</span>
+              <span className="orbit-hint">Drag to rotate</span>
             </div>
             <div className="kb-card-header">
               <div>
                 <strong>
                   {files.length ? files.length + " files prepared" : "Try the simulator"}
                 </strong>
-                <p>Explore the whole workflow in this browser.</p>
+                <p>
+                  {batch
+                    ? "Review the layout and test the queue in this browser."
+                    : "Explore the whole workflow in this browser."}
+                </p>
               </div>
               <Button
                 disabled={!ready || Boolean(busy)}
@@ -417,6 +468,17 @@ export default function RubyAdmin() {
             </div>
           </Panel>
           <Panel title="Connect to Ruby" className="connect-card">
+            {batch && (
+              <div className="handoff-files">
+                {files.map((f, i) => (
+                  <div key={f.digest + i}>
+                    <Icon name="check-circle" />
+                    <span>{f.kind === "stamp" ? "Stamp" : "Badge sheet " + (i + 1)}</span>
+                    <small>{f.dimensions}</small>
+                  </div>
+                ))}
+              </div>
+            )}
             <p>On the BIDC computer, open Ruby and enter your access token.</p>
             <form
               className="kb-stack"

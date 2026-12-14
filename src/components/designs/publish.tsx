@@ -111,7 +111,7 @@ export function Publish({
         </p>
       ) : !event ? (
         <p>
-          Select a current CMS event to publish. Local downloads are available below the layout.
+          Publishing needs a current Hack Night. You can download these files or continue to Ruby.
         </p>
       ) : !session?.configured ? (
         <p>Discord sign-in is not configured. You can download cutting files locally.</p>

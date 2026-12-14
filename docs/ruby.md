@@ -69,3 +69,7 @@ Browser checks against a simulated Ruby API cover profile-driven and explicit qu
 On BIDC, confirm one batch produces the expected number of jobs, with the intended profiles, dimensions, orientation, and material settings. Download **Connection help → Collect debug report** if job creation or queue correlation differs from the simulated API.
 
 References: [Ruby REST API and profiles](https://www.troteclaser.com/en-gb/helpcenter/software/ruby/ruby-2-9), [Ruby 2.11 manual](https://www.troteclaser.com/static/pdf/Knowledge/ruby-help/Ruby_V2.11_SM_en-us.pdf).
+
+## Machine preview
+
+The 3D view has three positions. **Machine** shows the open cabinet, **Bed** shows the sheet footprint from above with the lid and gantry hidden, and **Front** shows the closed cabinet. Drag to rotate and select any view again to reset. The enclosure with green glazing and physical controls is illustrative. The browser uses the SVG dimensions and selected material to position the sheet. The model reports no lid, carriage or physical motion telemetry.

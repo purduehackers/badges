@@ -24,7 +24,7 @@ import {
 import { extractReceipt } from "@/lib/read-receipt";
 
 const blank: Received = { materialId: "", widthIn: 0, heightIn: 0, thicknessMm: 0, quantity: 0 };
-const storage = "badge-stock-practice-1";
+import { BackToDraft, practiceKey as storage } from "@/components/designs/batch-trail";
 type Stock = { items: StockItem[]; changes: StockChange[]; imports: string[] };
 const empty: Stock = { items: [], changes: [], imports: [] };
 const nonce = () =>
@@ -310,6 +310,7 @@ export default function Inventory() {
               : "Shared inventory"}
         </Status>
       </header>
+      <BackToDraft />
       {practice && (
         <p className="kb-notice">
           Changes stay in this browser. Shared stock requires organizer sign-in.

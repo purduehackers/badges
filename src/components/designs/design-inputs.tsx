@@ -1,5 +1,6 @@
 "use client";
 
+import { svgImage } from "@/components/design-preview";
 import Image from "next/image";
 import { Icon } from "@/components/ph/icon";
 import { Button, Input } from "@/components/ui/controls";
@@ -52,14 +53,14 @@ export function DesignFiles({
                 {role === "badge" ? "Badge SVG" : "Stamp SVG"}
               </label>
               <div className="kb-drop">
-                {!checks?.[role]?.preview && <Icon name="upload" />}
+                {!files[role] && <Icon name="upload" />}
                 <strong className="file-name">
                   {files[role]?.name ?? `Drop ${role} SVG or choose file`}
                 </strong>
-                {checks?.[role]?.preview && (
+                {files[role] && (
                   <Image
                     className="upload-art"
-                    src={checks[role]!.preview}
+                    src={checks?.[role]?.preview || svgImage(files[role]!.svg)}
                     alt={`${role} artwork`}
                     width={420}
                     height={420}
@@ -219,7 +220,7 @@ export function SheetPicker({
         </ul>
       )}
       <details>
-        <summary>Use sheets not listed in inventory</summary>
+        <summary>Enter sheet dimensions manually</summary>
         <ManualSheet busy={busy} onAdd={(sheet) => onChange([...sheets, sheet])} />
       </details>
     </section>

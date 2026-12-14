@@ -77,3 +77,9 @@ Only the structured order, reference and file hash go to shared inventory. The s
 The workshop uses [Kobra](https://kobra.systems/) navigation and compact Base UI controls with the Purdue Hackers typefaces and pixel icons. `scripts/admin-assets.ts` checks the pinned public menu source during installation and builds. A local navigation fallback supports offline use. The script also copies PDF and OCR workers from installed dependencies into the public directory.
 
 The standalone `/viewer` shares the renderer, and existing `/?badge=` links remain valid.
+
+## Following a batch
+
+Choose the event before adding artwork. The checklist links to the event, badge, stamp and sheet selection. **Manage stock** opens inventory. The return link restores the saved draft. When there are practice materials, **Show practice stock** offers their sizes and colors as layout inputs. Publication still checks shared inventory.
+
+Each new layout gets a batch ID. Continuing to Trotec Ruby preserves the event, date, badge count, sheet details and any original artist supplied by a designer handoff. Connecting with prepared files opens batch review. A matching import resumes the queue. Editing the file set clears its original layout summary.

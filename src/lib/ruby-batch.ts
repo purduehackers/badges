@@ -28,6 +28,7 @@ export interface ProductionFile {
   kind: Criterion;
   dimensions: string;
   batchId?: string;
+  design?: { date: string; count: number; fileCount: number; sheets: number; artist?: string };
   version?: string;
   previewSvg?: string;
   materialId?: string;
