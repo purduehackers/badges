@@ -3,6 +3,7 @@
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { UploadPanel } from "@/components/upload-panel";
 import { MaterialPicker } from "@/components/material-picker";
 import { DEFAULT_MATERIAL_ID, getMaterial, type AcrylicMaterial } from "@/lib/materials";
@@ -49,9 +50,10 @@ export default function Home() {
     <main className="flex min-h-dvh flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-neutral-800 px-6 py-3">
         <h1 className="font-medium">Purdue Hackers Badge Renderer</h1>
-        <a className="text-sm text-neutral-300 underline" href="https://blog.purduehackers.com/posts/the-best-badge">
-          How we make badges
-        </a>
+        <nav aria-label="Badge resources" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-neutral-300">
+          <Link className="underline" href="/how-to-design-a-badge">Design guide and SVGs</Link>
+          <a className="underline" href="https://blog.purduehackers.com/posts/the-best-badge">How we make badges</a>
+        </nav>
       </header>
       <Suspense
         fallback={
