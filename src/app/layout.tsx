@@ -12,9 +12,16 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const title = "Badge Renderer | Purdue Hackers";
+const description =
+  "Preview a badge design in 2D and 3D. Upload an SVG, switch acrylic materials and see how your design will look before laser cutting.";
+const url = "https://badges.purduehackers.com/";
+
 export const metadata: Metadata = {
-  title: "Badge Renderer",
-  description: "Upload and preview Purdue Hackers badges in 2D and 3D",
+  title,
+  description,
+  alternates: { canonical: url },
+  openGraph: { title, description, url, type: "website", siteName: "Purdue Hackers" },
 };
 
 export default function RootLayout({

@@ -22,16 +22,16 @@ function HomeContent() {
   const [material, setMaterial] = useState<AcrylicMaterial>(() => getMaterial(DEFAULT_MATERIAL_ID));
 
   return (
-    <div className="flex h-screen flex-col lg:flex-row">
-      <div className="flex h-1/2 shrink-0 flex-col border-b border-neutral-800 lg:h-full lg:w-[400px] lg:border-b-0 lg:border-r">
-        <div className="min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex shrink-0 flex-col border-b border-neutral-800 lg:h-full lg:w-[400px] lg:overflow-y-auto lg:border-b-0 lg:border-r">
+        <div className="h-72 min-h-72 lg:flex-1">
           <UploadPanel svgUrl={svgUrl} onSvgChange={setSvgUrl} />
         </div>
         <div className="shrink-0 border-t border-neutral-800 px-6 py-4">
           <MaterialPicker selected={material} onSelect={setMaterial} />
         </div>
       </div>
-      <div className="min-h-0 flex-1">
+      <div className="h-[50svh] min-h-72 lg:h-auto lg:min-h-0 lg:flex-1">
         {svgUrl ? (
           <BadgeScene svgUrl={svgUrl} material={material} />
         ) : (
@@ -46,8 +46,23 @@ function HomeContent() {
 
 export default function Home() {
   return (
-    <Suspense>
-      <HomeContent />
-    </Suspense>
+    <main className="flex min-h-dvh flex-col lg:h-dvh">
+      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-neutral-800 px-6 py-3">
+        <h1 className="font-medium">Purdue Hackers Badge Renderer</h1>
+        <a className="text-sm text-neutral-300 underline" href="https://blog.purduehackers.com/posts/the-best-badge">
+          How we make badges
+        </a>
+      </header>
+      <Suspense
+        fallback={
+          <div className="max-w-lg p-6 text-neutral-300">
+            Upload an SVG to preview a laser-cut badge in 2D and 3D. Try different acrylic materials before cutting.
+            <noscript> Enable JavaScript to use the renderer.</noscript>
+          </div>
+        }
+      >
+        <HomeContent />
+      </Suspense>
+    </main>
   );
 }
