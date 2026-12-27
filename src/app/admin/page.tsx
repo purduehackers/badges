@@ -21,6 +21,8 @@ export const metadata: Metadata = {
   title: "Badge production · Purdue Hackers",
   description: "Upload badge cutting files and check the Ruby laser queue from BIDC.",
   robots: { index: false, follow: false },
+  alternates: null,
+  openGraph: null,
   referrer: "no-referrer",
 };
 
