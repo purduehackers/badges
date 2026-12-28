@@ -21,7 +21,8 @@ export async function mountBadge(
   reset?.addEventListener("click", resetView);
   const resize = new ResizeObserver(() => {
     const { width, height } = viewport.getBoundingClientRect();
-    const aspect = width / Math.max(height, 1);
+    if (width < 1 || height < 1) return;
+    const aspect = width / height;
     camera.aspect = aspect;
     camera.fov = (2 * Math.atan(half / Math.min(aspect, 1) / 200) * 180) / Math.PI;
     camera.updateProjectionMatrix();

@@ -1,16 +1,16 @@
 import { z } from "zod";
-import { reviewMaterials } from "../workflow/contracts.ts";
 import { actionName, actionRequest, componentId } from "../workflow/wire.ts";
 import { actionable, reviewStep } from "../workflow/presentation.ts";
-import { inventoryRequestSchema } from "../workflow/inventory-contracts.ts";
+import { badgeEndpoints } from "../workflow/api.ts";
 import { assertScope } from "../workflow/service.ts";
 import { runtime } from "./runtime.ts";
 import { cms } from "./cms.ts";
 import { env, ingressSecret } from "./env.ts";
-import { bearerMatches, DISCORD_GUILD_ID, messageOf, messagePayloadSchema } from "./platform.ts";
+import { bearerMatches, DISCORD_GUILD_ID, messageOf } from "./platform.ts";
 import { identifiedPreview, previewFiles } from "./previews.ts";
 import { viewerUrl, viewBadge } from "./viewer.ts";
-import { contextSchema, executeTool, reviewStatus, toolRequestSchema } from "./tools.ts";
+import { stageWorkshop, workshopLink } from "./workshop.ts";
+import { executeTool, MissingSubmission, reviewStatus } from "./tools.ts";
 
 async function control(input: z.output<typeof actionRequest>, mutate: boolean) {
   const expected = componentId(input.id, input.version, actionName(input.action), ingressSecret());
@@ -31,7 +31,7 @@ async function control(input: z.output<typeof actionRequest>, mutate: boolean) {
       !mutate && input.action.kind === "material"
         ? await inventory.acrylic()
         : !mutate && input.action.kind === "sheets"
-          ? await inventory.sheets(reviewMaterials(stored.review))
+          ? await inventory.acrylic(stored.review.sheetBatch)
           : undefined;
     return Response.json({ ...stored, availableSheets });
   } catch (cause) {
@@ -87,13 +87,19 @@ export async function handleBadgeRequest(request: Request): Promise<Response> {
     const { store, service, inventory } = runtime();
     switch (path) {
       case "/badges/lookup": {
-        const { threadId } = z.object({ threadId: z.string() }).parse(input);
+        const { threadId } = badgeEndpoints.lookup.request.parse(input);
         return Response.json({ exists: Boolean(await store.forThread(threadId)) });
       }
       case "/badges/submit":
       case "/badges/continue": {
-        const payload = messagePayloadSchema.parse(input);
+        const payload = badgeEndpoints.submit.request.parse(input);
         const threadId = assertScope(payload);
+        if (payload.kind === "workshop") {
+          if (path !== "/badges/submit") throw Error("Use /badge to submit to the workshop.");
+          await stageWorkshop(store, payload);
+          await service.submit(payload.messageId, threadId);
+          return Response.json({ handled: true });
+        }
         if (path.endsWith("continue")) {
           const saved = await store.forThread(threadId);
           if (
@@ -110,28 +116,30 @@ export async function handleBadgeRequest(request: Request): Promise<Response> {
         if (handled) await service.submit(payload.messageId, threadId);
         return Response.json({ handled });
       }
+      case "/badges/access": {
+        const proof = badgeEndpoints.access.request.parse(input);
+        const stored = await store.get(proof.reviewId);
+        if (!stored) throw new MissingSubmission("Workshop draft unavailable.");
+        return Response.json(await workshopLink(store, stored, proof), {
+          headers: { "Cache-Control": "private, no-store" },
+        });
+      }
       case "/badges/status":
-        return Response.json(await reviewStatus(contextSchema.parse(input)));
+        return Response.json(await reviewStatus(badgeEndpoints.status.request.parse(input)));
       case "/badges/tool":
-        return Response.json(await executeTool(toolRequestSchema.parse(input)));
+        return Response.json(await executeTool(badgeEndpoints.tool.request.parse(input)));
       case "/badges/control":
         return control(actionRequest.parse(input), false);
       case "/badges/action":
         return control(actionRequest.parse(input), true);
       case "/badges/inventory":
-        return Response.json(await inventory.execute(inventoryRequestSchema.parse(input)));
+        return Response.json(
+          await inventory.execute(badgeEndpoints.inventory.request.parse(input)),
+        );
       case "/badges/work":
         return Response.json(await work(env.BADGES_PUBLIC_URL ?? request.url));
       case "/badges/ack": {
-        const data = z
-          .object({
-            id: z.string(),
-            lease: z.uuid(),
-            reviewId: z.uuid(),
-            messageId: z.string(),
-            version: z.int().nonnegative(),
-          })
-          .parse(input);
+        const data = badgeEndpoints.ack.request.parse(input);
         if (!data.id.startsWith(`${data.reviewId}:render:`))
           throw new Error("Invalid delivery receipt.");
         await store.card(data.reviewId, data.messageId, data.version);
@@ -142,6 +150,9 @@ export async function handleBadgeRequest(request: Request): Promise<Response> {
         return Response.json({ error: "Not found" }, { status: 404 });
     }
   } catch (cause) {
-    return Response.json({ error: messageOf(cause).slice(0, 1500) }, { status: 409 });
+    return Response.json(
+      { error: messageOf(cause).slice(0, 1500) },
+      { status: cause instanceof MissingSubmission ? 404 : 409 },
+    );
   }
 }

@@ -7,11 +7,16 @@ import {
   badgeJobs,
   badgeReviews,
 } from "../server/db/index.ts";
+import { createWorkshopAccess } from "../server/workshop-access.ts";
 import type { Db } from "../server/db/index.ts";
 import { and, eq, lte, sql } from "drizzle-orm";
 
-import { hash, jobKindSchema, reviewSchema } from "./contracts.ts";
+import { jobKindSchema, reviewSchema } from "./contracts.ts";
+import { hash } from "./review.ts";
+
 import type { JobKind, Review, StoredReview } from "./contracts.ts";
+
+const JOB_LEASE_MS = 180_000;
 
 export class StaleReview extends Error {
   constructor() {
@@ -24,11 +29,15 @@ interface Save {
   eventId: string;
   actorId: string;
   jobs: JobKind[];
+  // A publication must bind its source draft and insert its batch atomically.
+  source?: { id: string; version: number; handoff: string };
 }
 
 class BadgeRepository {
   private readonly db: Db;
+  readonly access: ReturnType<typeof createWorkshopAccess>;
   constructor(db: Db) {
+    this.access = createWorkshopAccess(db);
     this.db = db;
   }
 
@@ -102,6 +111,27 @@ class BadgeRepository {
         .where(eq(badgeEvents.id, input.eventId))
         .limit(1);
       if (existing) return false;
+      if (input.source) {
+        const source = input.source;
+        const bound = await tx
+          .update(badgeReviews)
+          .set({
+            version: source.version + 1,
+            document: sql`json_set(${badgeReviews.document}, '$.workshop.batchId', ${input.review.id})`,
+            updatedAt: Date.now(),
+          })
+          .where(
+            and(
+              eq(badgeReviews.id, source.id),
+              eq(badgeReviews.version, source.version),
+              sql`json_extract(${badgeReviews.document}, '$.workshop.handoff') = ${source.handoff}`,
+              sql`json_extract(${badgeReviews.document}, '$.workshop.batchId') IS NULL`,
+              sql`json_extract(${badgeReviews.document}, '$.author.id') = ${input.review.author.id}`,
+            ),
+          )
+          .returning({ id: badgeReviews.id });
+        if (!bound.length) throw new StaleReview();
+      }
       if (input.expected === undefined) {
         await tx.insert(badgeReviews).values({
           id: input.review.id,
@@ -135,7 +165,12 @@ class BadgeRepository {
         document,
         createdAt: Date.now(),
       });
-      for (const kind of new Set([...input.jobs, "render"]))
+      // Web batches have no Discord thread or card delivery.
+      for (const kind of new Set(
+        input.review.threadId.startsWith("web:") || input.review.workshop
+          ? input.jobs
+          : [...input.jobs, "render"],
+      ))
         await tx
           .insert(badgeJobs)
           .values({
@@ -149,7 +184,7 @@ class BadgeRepository {
       return true;
     });
   }
-  async claim(render = false) {
+  async claim(render = false, reviewId?: string) {
     const now = Date.now();
     // Different revisions of the same review must not publish concurrently.
     // Card delivery can run alongside business work, but not another card delivery.
@@ -166,6 +201,7 @@ class BadgeRepository {
         and(
           eq(badgeJobs.state, "pending"),
           render ? eq(badgeJobs.kind, "render") : sql`${badgeJobs.kind} != 'render'`,
+          reviewId ? eq(badgeJobs.reviewId, reviewId) : undefined,
           lte(badgeJobs.availableAt, now),
           lte(badgeJobs.leaseUntil, now),
           idle,
@@ -177,7 +213,7 @@ class BadgeRepository {
     const lease = randomUUID();
     const claimed = await this.db
       .update(badgeJobs)
-      .set({ lease, leaseUntil: now + 180_000, attempts: sql`${badgeJobs.attempts} + 1` })
+      .set({ lease, leaseUntil: now + JOB_LEASE_MS, attempts: sql`${badgeJobs.attempts} + 1` })
       .where(
         and(
           eq(badgeJobs.id, job.id),
@@ -189,6 +225,23 @@ class BadgeRepository {
       .returning();
     if (claimed.length === 0) return undefined;
     return { ...job, kind: jobKindSchema.parse(job.kind), lease, attempts: job.attempts + 1 };
+  }
+  /** A stalled request cannot renew a lease after expiry or reassignment. */
+  async renew(id: string, lease: string) {
+    const now = Date.now();
+    const rows = await this.db
+      .update(badgeJobs)
+      .set({ leaseUntil: now + JOB_LEASE_MS })
+      .where(
+        and(
+          eq(badgeJobs.id, id),
+          eq(badgeJobs.state, "pending"),
+          eq(badgeJobs.lease, lease),
+          sql`${badgeJobs.leaseUntil} > ${now}`,
+        ),
+      )
+      .returning({ id: badgeJobs.id });
+    return rows.length === 1;
   }
   async finish(id: string, lease: string, error?: string) {
     await this.db

@@ -5,11 +5,11 @@ meta:
 
 # Configure the badge service
 
-The Next.js deployment serves the viewer and badge API together. Wack Hacker calls its authenticated HTTP endpoints; the service never signs in to Discord. [The workflow architecture](workflow.md) explains the ownership and confirmation boundaries.
+The Next.js deployment serves the collection, workshop, viewer and badge API. Wack Hacker calls authenticated HTTP endpoints. The workshop uses [Purdue Hackers ID with Better Auth](website.md#sign-in-handoff-and-publishing) for user identity and role checks. [The workflow architecture](workflow.md) explains the ownership and confirmation boundaries.
 
 ## Commands and processes
 
-Run these commands from the repository root. The `postinstall` script builds the shared JavaScript client and tool schemas for Wack Hacker.
+Run these commands from the repository root. The `postinstall` script builds the shared JavaScript client and tool schemas for API consumers.
 
 | Command                 | Purpose                                           |
 | ----------------------- | ------------------------------------------------- |
@@ -21,34 +21,37 @@ Run these commands from the repository root. The `postinstall` script builds the
 | `bun run start:service` | Serve the built badge API, default port `30588`   |
 | `bun run typecheck`     | Check TypeScript                                  |
 | `bun run lint`          | Run lint with warnings denied                     |
+| `bun test`              | Check shared API, SVG, and manufacturing behavior |
 | `bunx oxfmt --check .`  | Check formatting                                  |
 
-Vercel runs the Next.js routes on Bun. The standalone Bun server is also available for local development. Both entry points use the same request handler. Linux rendering uses bundled Chromium; macOS needs an installed Chromium executable. Wack Hacker calls `/badges/work` after an interaction and once per minute to recover unfinished jobs.
+Vercel runs the Next.js routes on Bun. The standalone Bun server is also available for local development. Both entry points use the same request handler. Linux rendering uses bundled Chromium; macOS needs an installed Chromium executable. Wack Hacker uses `/badges/submit`, `/badges/status` and `/badges/access`. The workshop runs production through the web API.
 
 ## Service environment
 
-Set these values in the badge service environment. Keep the API secret identical in the service, Wack Hacker bot, and badge Eve agent.
+Set these values in the badge service environment. Keep the API secret identical in the service and Wack Hacker.
 
-| Variable                                                                | Purpose                                                     |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `BADGES_API_SECRET`                                                     | Shared authentication secret, at least 32 characters        |
-| `BADGES_PUBLIC_URL`                                                     | Public service origin for signed 3D preview links           |
-| `TURSO_DATABASE_URL`                                                    | Badge database URL; local development also accepts `file:`  |
-| `TURSO_AUTH_TOKEN`                                                      | Turso authentication token when required                    |
-| `PAYLOAD_CMS_API_KEY`                                                   | Read event details and RSVP counts                          |
-| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID` | GitHub App access to `purduehackers/badge-designs`          |
-| `VERCEL_API_TOKEN`                                                      | Publish badge redirects for the configured phack.rs project |
-| `PORT`                                                                  | Service port, default `30588`                               |
-| `BADGES_CHANNEL_ID`                                                     | Optional Discord channel override for local testing         |
-| `BADGE_CHROMIUM_EXECUTABLE_PATH`                                        | Local Chromium executable, required on macOS                |
+| Variable                                                                | Purpose                                                    |
+| ----------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `BADGES_API_SECRET`                                                     | Shared authentication secret, at least 32 characters       |
+| `BADGES_PUBLIC_URL`                                                     | Public service origin for signed 3D preview links          |
+| `TURSO_DATABASE_URL`                                                    | Badge database URL; local development also accepts `file:` |
+| `TURSO_AUTH_TOKEN`                                                      | Turso authentication token when required                   |
+| `ID_CLIENT_ID`, `ID_CLIENT_SECRET`                                      | Purdue Hackers ID confidential client                      |
+| `BETTER_AUTH_SECRET`                                                    | Independent random secret of at least 32 characters        |
+| `PAYLOAD_CMS_API_KEY`                                                   | Read event details and RSVP counts                         |
+| `GITHUB_APP_ID`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_INSTALLATION_ID` | GitHub App access to `purduehackers/badge-designs`         |
+| `PHACK_TOKEN`                                                           | Create badge shortlinks through the phack.rs API           |
+| `PORT`                                                                  | Service port, default `30588`                              |
+| `BADGES_CHANNEL_ID`                                                     | Optional Discord channel override for local testing        |
+| `BADGE_CHROMIUM_EXECUTABLE_PATH`                                        | Local Chromium executable, required on macOS               |
 
-Wack Hacker also needs `BADGES_API_URL` and `BADGE_AGENT_URL`. Those two URLs enable the feature together. The bot also needs `AI_GATEWAY_API_KEY` for initial Luna routing. `BADGES_API_URL` points to this service; `BADGE_AGENT_URL` points to Eve. Set the same `BADGES_CHANNEL_ID` override in all three processes when testing outside #p-badges.
+Set Wack Hacker’s `BADGES_URL` to the same HTTPS origin as `BADGES_PUBLIC_URL`. Use a dedicated `BADGES_API_SECRET` and match `BADGES_CHANNEL_ID` in both services. Register `/api/auth/callback/purduehackers` as the callback on that origin. The [website guide](website.md#sign-in-handoff-and-publishing) lists the required grants.
 
 ## State and migrations
 
 Use a dedicated Turso database for badges. Production connects to the `badges` Vercel Marketplace resource; preview and development connect to `badges-preview`. Run migrations against each environment before deploying. Wack Hacker accesses badge state through the API and does not need credentials for either database.
 
-The database stores review state, content-addressed assets, observed Discord messages, audit events, leased jobs, material stock, reservations, inventory changes, and publication receipts. Keep this database durable. The migration runner records each applied file and uses a transaction for its statements. Preview inventory is separate from production stock.
+The database stores review state, content-addressed assets, observed Discord messages, audit events, leased jobs, material stock, reservations, inventory changes, publication receipts, hashed workshop claims, and Better Auth accounts and sessions. Migrations 0004 and 0005 add the workshop and sign-in tables. Keep this database durable. The migration runner records each applied file and uses a transaction for its statements. Preview inventory is separate from production stock.
 
 ## Materials and production policy
 
@@ -58,15 +61,15 @@ Edit `src/workflow/policy.ts` for badge sizing and spacing, and `src/workflow/ge
 
 ## Integration endpoints
 
+Before registering `/badge`, Wack Hacker requests `GET /badges/ready` on the workshop origin. This public check requires the configured HTTPS host, OAuth and publication settings and the migrated database. A ready response contains only `version: 2`, `workshop: true`, `channelId` and `guildId`. Missing settings or tables return HTTP 503. The probe reads the schema without sending credentials, mutating stock or contacting publishing services.
+
 Every `POST /badges/*` endpoint requires the shared bearer secret. `GET /badges/view` instead requires a signed asset, material, and thickness tuple.
 
-| Endpoint             | Caller and purpose                                                   |
-| -------------------- | -------------------------------------------------------------------- |
-| `lookup`             | Bot: check for a saved thread review                                 |
-| `submit`, `continue` | Bot: record the observed message and accept its attachments          |
-| `status`, `tool`     | Eve: discover available tools, read evidence, and execute an action  |
-| `control`, `action`  | Bot: validate or execute a signed Discord interaction                |
-| `inventory`          | Bot: execute a stock command with verified membership                |
-| `work`, `ack`        | Bot: process a job, deliver the current card, and record its receipt |
+For `/badge`, use the schemas in `src/workflow/api.ts` with the following constraints.
 
-Wack Hacker imports the client, contracts, presentation helpers, and tool schemas from this repository at a pinned Git commit. It does not import the renderer, database, or worker. The package install builds those client exports because Eve’s Node.js loader cannot execute TypeScript dependencies from `node_modules`.
+- Send `kind: "workshop"` to `/badges/submit`. Use the interaction ID as `messageId`, the member as the principal with `canManufacture: false`, and the badge thread and parent channel as the scope. Include the badge SVG first and an optional stamp SVG second. Each Discord attachment is limited to 2 MiB.
+- Query `/badges/status` with the same identity and scope if the acknowledgment is lost. The response identifies the current review, source interaction, revision and step. The bot can retire the previous card when the source changes and ignore revisions it has already displayed.
+- For a private workshop link, send `reviewId`, `version`, `threadId`, `sourceMessageId`, `userId`, `actorId` and `canPublish` to `/badges/access`. The designer must request their own draft. After confirmation Wack checks the current Badger or organizer role before requesting production access. Deliver the returned `workshopUrl` in a private reply. Keep this link out of logs and public status.
+- An unknown submission returns HTTP 404, an invalid bearer returns HTTP 401, and a conflicting submission returns HTTP 409. Replaying the same interaction cannot create another draft.
+
+The service also exposes the existing tool, control, inventory and worker endpoints for other API consumers. Discord workshop submissions skip automated chat routing, job delivery and production controls.

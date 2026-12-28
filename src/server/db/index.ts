@@ -1,5 +1,4 @@
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import { createClient, drizzle } from "./badge-driver.ts";
 import * as reviews from "./badge-reviews.ts";
 import * as inventory from "./badge-inventory.ts";
 export * from "./badge-reviews.ts";

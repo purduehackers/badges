@@ -1,10 +1,14 @@
 "use client";
 
+import { Button } from "@/components/ui/controls";
+import { Input } from "@/components/ui/controls";
+
+import { Icon } from "@/components/ph/icon";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { ACRYLIC_MATERIALS, materialLabel } from "@/lib/materials";
-import { type ProductionFile, type Release } from "@/lib/ruby-batch";
-import { FileThumbnail } from "./ruby-design-preview";
+import { materialSummary, type ProductionFile, type Release } from "@/lib/ruby-batch";
+import { FileThumbnail } from "@/components/design-preview";
 
 export default function RubySelection({
   releases,
@@ -25,21 +29,22 @@ export default function RubySelection({
   onFiles(files: ProductionFile[]): void;
   onReview(): void;
 }) {
+  const input = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const missingMaterial = files.some((file) => file.kind === "badge" && !file.materialId);
   const update = (index: number, values: Partial<ProductionFile>) =>
     onFiles(files.map((file, i) => (i === index ? { ...file, ...values } : file)));
   return (
     <>
-      <div className="ruby-page-heading">
-        <h1>Choose designs</h1>
-        <p>Add a published set or upload your cutting SVGs.</p>
-      </div>
       <div className="ruby-selection">
-        <aside className="ruby-library">
-          <label htmlFor="ruby-search">Published designs</label>
-          <input
+        <aside className="ruby-library kb-card">
+          <div className="kb-card-header">
+            <h2>Published sets</h2>
+            <span className="machine-id">{releases.length}</span>
+          </div>
+          <Input
             id="ruby-search"
+            aria-label="Search published sets"
             type="search"
             placeholder="Find a Hack Night…"
             value={search}
@@ -55,7 +60,8 @@ export default function RubySelection({
                 const added = files.some((file) => file.version === release.version);
                 return (
                   <li key={release.version}>
-                    <button
+                    <Button
+                      variant="ghost"
                       className="ruby-release"
                       disabled={busy || added}
                       onClick={() => onRelease(release)}
@@ -78,7 +84,7 @@ export default function RubySelection({
                         <small>{release.files.length} cutting files</small>
                       </span>
                       <span className="ruby-release-add">{added ? "Added" : "+"}</span>
-                    </button>
+                    </Button>
                   </li>
                 );
               })}
@@ -88,29 +94,45 @@ export default function RubySelection({
               `Hack Night ${release.version}`.toLowerCase().includes(search.toLowerCase()),
             ) && <p className="ruby-help">No matching designs.</p>}
         </aside>
-        <section className="ruby-batch-selection" aria-label="Selected cutting files">
-          <div className="ruby-section-heading">
+        <section className="ruby-batch-selection kb-card" aria-label="Selected cutting files">
+          <div className="kb-card-header">
             <h2>
               Cutting files <span>{files.length || ""}</span>
             </h2>
-            <label className="ruby-upload-button">
+            <Button disabled={busy} onClick={() => input.current?.click()}>
+              <Icon name="upload" />
               Upload SVGs
-              <input
-                aria-label="Upload cutting SVGs"
-                type="file"
-                multiple
-                accept=".svg,image/svg+xml"
-                disabled={busy}
-                onChange={(event) => {
-                  onUpload(Array.from(event.target.files ?? []));
-                  event.target.value = "";
-                }}
-              />
-            </label>
+            </Button>
+            <input
+              ref={input}
+              id="cutting-uploads"
+              aria-label="Upload cutting SVGs"
+              type="file"
+              hidden
+              multiple
+              accept=".svg,image/svg+xml"
+              disabled={busy}
+              onChange={(e) => {
+                onUpload(Array.from(e.target.files ?? []));
+                e.target.value = "";
+              }}
+            />
           </div>
           {!files.length && (
-            <div className="ruby-empty-batch">
-              <p>Your selected files will appear here.</p>
+            <div
+              className="kb-blank drop-batch"
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!busy) onUpload(Array.from(e.dataTransfer.files));
+              }}
+            >
+              <Icon name="upload" />
+              <strong>Start a batch</strong>
+              <p>Choose a published set or drop prepared SVGs here.</p>
+              <Button href="/admin" size="sm">
+                Create cutting files
+              </Button>
             </div>
           )}
           <ul className="ruby-file-list">
@@ -160,18 +182,19 @@ export default function RubySelection({
                         </select>
                       </label>
                     ) : (
-                      <span className="ruby-help">Stamp rubber · 2.3 mm</span>
+                      <span className="ruby-help">{materialSummary(file)}</span>
                     )}
                   </div>
                 </div>
-                <button
+                <Button
+                  variant="ghost"
                   className="ruby-icon-button"
                   aria-label={`Remove ${file.file.name}`}
                   disabled={busy}
                   onClick={() => onFiles(files.filter((_, i) => i !== index))}
                 >
-                  ×
-                </button>
+                  <Icon name="times" />
+                </Button>
               </li>
             ))}
           </ul>
@@ -182,13 +205,13 @@ export default function RubySelection({
                   ? "Choose acrylic for each badge sheet."
                   : "Stamp cutting files must already be mirrored."}
               </p>
-              <button
+              <Button
                 className="ruby-primary"
                 disabled={busy || !files.length || missingMaterial}
                 onClick={onReview}
               >
                 Review batch
-              </button>
+              </Button>
             </div>
           )}
         </section>
