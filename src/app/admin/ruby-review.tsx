@@ -1,8 +1,10 @@
 "use client";
 
+import { Button } from "@/components/ui/controls";
+
 import dynamic from "next/dynamic";
 import { materialSummary, type ProductionFile } from "@/lib/ruby-batch";
-const DesignPreview = dynamic(() => import("./ruby-design-preview"), {
+const DesignPreview = dynamic(() => import("@/components/design-preview"), {
   ssr: false,
   loading: () => <div className="ruby-preview-loading">Preparing preview…</div>,
 });
@@ -24,12 +26,8 @@ export default function RubyReview({
   const materials = Map.groupBy(files, (file) => `${materialSummary(file)}|${file.dimensions}`);
   return (
     <>
-      <div className="ruby-page-heading">
-        <h1>Review batch</h1>
-        <p>Check the designs and have these materials ready.</p>
-      </div>
       <div className="ruby-review-grid">
-        <section className="ruby-review-designs" aria-label="Design previews">
+        <section className="ruby-review-designs kb-card" aria-label="Design previews">
           {[...groups].map(([version, items]) => {
             const previews =
               version === "Local files"
@@ -65,8 +63,8 @@ export default function RubyReview({
             );
           })}
         </section>
-        <aside className="ruby-review-summary">
-          <h2>Materials</h2>
+        <aside className="ruby-review-summary kb-card">
+          <h2>Batch summary</h2>
           <ul>
             {[...materials].map(([key, items]) => (
               <li key={key}>
@@ -91,14 +89,14 @@ export default function RubyReview({
           <p className="ruby-help">
             {simulated
               ? "Jobs run in this browser only."
-              : "Uses the saved badge and stamp settings in Ruby."}
+              : "This queues the files. Start the job separately in Ruby."}
           </p>
-          <button className="ruby-primary" disabled={busy} onClick={onConfirm}>
-            Queue {files.length} {files.length === 1 ? "job" : "jobs"}
-          </button>
-          <button className="ruby-text-button" disabled={busy} onClick={onBack}>
+          <Button loading={busy} className="ruby-primary" disabled={busy} onClick={onConfirm}>
+            {simulated ? "Simulate" : "Queue"} {files.length} {files.length === 1 ? "job" : "jobs"}
+          </Button>
+          <Button className="ruby-text-button" disabled={busy} onClick={onBack}>
             Back to files
-          </button>
+          </Button>
         </aside>
       </div>
     </>

@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/controls";
+
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { materialSummary, type ProductionFile } from "@/lib/ruby-batch";
@@ -10,7 +12,7 @@ import {
   type RubyJob,
   type RubyReceipt,
 } from "@/lib/ruby-production";
-import { FileThumbnail } from "./ruby-design-preview";
+import { FileThumbnail } from "@/components/design-preview";
 import RubyStampPlacement from "./ruby-stamp-placement";
 import { controlSimulation, readSimulation } from "@/lib/ruby-simulator";
 
@@ -151,17 +153,17 @@ export default function RubyPlayer({
   return (
     <>
       <div className="ruby-player-heading">
-        <h1>{complete ? "Batch complete" : "Produce"}</h1>
-        <button
-          className={complete ? "ruby-primary" : "ruby-text-button"}
+        <h2>{complete ? "Batch complete" : "Job queue"}</h2>
+        <Button
+          variant={complete ? "primary" : "outline"}
           onClick={canEdit ? onEdit : onNew}
           disabled={busy}
         >
           {canEdit ? "Back to files" : "New batch"}
-        </button>
+        </Button>
       </div>
       <div className="ruby-player">
-        <aside className="ruby-playlist">
+        <aside className="ruby-playlist kb-card">
           <div className="ruby-section-heading">
             <h2>Jobs</h2>
             <span>
@@ -171,7 +173,8 @@ export default function RubyPlayer({
           <ol>
             {entries.map((entry, index) => (
               <li key={`${entry.file.digest}:${entry.file.file.name}`}>
-                <button
+                <Button
+                  variant="ghost"
                   className={selected === index ? "selected" : ""}
                   aria-pressed={selected === index}
                   onClick={() => setSelection(index)}
@@ -192,7 +195,7 @@ export default function RubyPlayer({
                       {stale ? "Status unavailable" : jobLabel(entry.receipt)}
                     </span>
                   </span>
-                </button>
+                </Button>
               </li>
             ))}
           </ol>
@@ -202,12 +205,12 @@ export default function RubyPlayer({
             </p>
           )}
           {needsRetry && !busy && (
-            <button className="ruby-text-button" onClick={onCheck}>
+            <Button className="ruby-text-button" onClick={onCheck}>
               Retry queue
-            </button>
+            </Button>
           )}
         </aside>
-        <section className="ruby-player-main" aria-label="Laser player">
+        <section className="ruby-player-main kb-card" aria-label="Laser player">
           {placingStamp && simulatedJob && file ? (
             <RubyStampPlacement
               key={simulatedJob.id}
@@ -230,7 +233,6 @@ export default function RubyPlayer({
                 </span>
                 <span>Speedy 400</span>
               </div>
-              <span className="ruby-schematic-label">Drag to rotate</span>
             </div>
           )}
           <div className="ruby-now-playing">
@@ -242,9 +244,9 @@ export default function RubyPlayer({
               selection !== undefined &&
               activeIndex >= 0 &&
               selection !== activeIndex && (
-                <button className="ruby-text-button" onClick={() => setSelection(undefined)}>
+                <Button className="ruby-text-button" onClick={() => setSelection(undefined)}>
                   Follow current job
-                </button>
+                </Button>
               )}
           </div>
           {file?.kind === "stamp" && !connection.simulated && label !== "Finished" && (
@@ -294,7 +296,7 @@ export default function RubyPlayer({
                 const state = jobLabel(entry.receipt);
                 const value = state === "Finished" ? 100 : (entry.progress ?? 0);
                 return (
-                  <button
+                  <Button
                     key={entry.file.file.name}
                     aria-label={`Preview job ${index + 1}: ${entry.file.file.name}`}
                     className={index === selected ? "selected" : ""}
@@ -308,7 +310,7 @@ export default function RubyPlayer({
                       {String(index + 1).padStart(2, "0")}{" "}
                       {entry.file.kind === "stamp" ? "Stamp" : "Acrylic"}
                     </span>
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -320,7 +322,7 @@ export default function RubyPlayer({
           {!complete && !placingStamp && (
             <div className="ruby-playback">
               {simulation ? (
-                <button
+                <Button
                   className="ruby-primary"
                   disabled={busy || stale || changing || !nextJob}
                   onClick={() =>
@@ -334,16 +336,16 @@ export default function RubyPlayer({
                       : nextJob?.status === "Paused"
                         ? "Resume"
                         : "Start batch"}
-                </button>
+                </Button>
               ) : (
-                <a
+                <Button
                   href={rubyUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="ruby-button ruby-primary"
                 >
-                  Open in Ruby ↗
-                </a>
+                  Open in Ruby
+                </Button>
               )}
               <p className="ruby-help">
                 {simulation

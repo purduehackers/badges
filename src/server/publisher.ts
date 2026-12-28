@@ -1,15 +1,19 @@
+import { contextHash, designHash, designRoles, hasDesigns, hash } from "../workflow/review.ts";
+import type { BadgeStore } from "../workflow/store.ts";
+import type { Publisher } from "../workflow/worker.ts";
+import type { Review } from "../workflow/contracts.ts";
 import { createHmac } from "node:crypto";
 
 import { createAppAuth } from "@octokit/auth-app";
 import { env, ingressSecret } from "./env.ts";
-import { contextHash, designHash, hash } from "../workflow/index.ts";
-import type { BadgeStore, Publisher, Review } from "../workflow/index.ts";
 import { bearerMatches } from "./platform.ts";
 import { DISCORD_GUILD_ID } from "../server/platform.ts";
 import { Octokit } from "octokit";
 import { z } from "zod";
 
 import { writeBadgeLink } from "./shortlink.ts";
+import { renderFinish } from "./finish.ts";
+import { materialLabel, type Match } from "../gallery/materials.ts";
 import { sheetFileNames } from "../workflow/sheets.ts";
 
 const repository = { owner: "purduehackers", repo: "badge-designs" };
@@ -31,8 +35,11 @@ const directory = (review: Review): string => {
   return `badges/${review.event.version}`;
 };
 
-async function files(review: Review, store: BadgeStore): Promise<Map<string, Uint8Array>> {
-  const { badge, stamp, event, settings } = review;
+export async function publicationFiles(
+  review: Review,
+  store: BadgeStore,
+): Promise<Map<string, Uint8Array>> {
+  const { event, settings } = review;
   const reviewer = review.decisions.find(
     (decision) =>
       decision.criterion === "badge" &&
@@ -40,33 +47,61 @@ async function files(review: Review, store: BadgeStore): Promise<Map<string, Uin
       decision.context === designHash(review, "badge"),
   )?.reviewer;
   const layout = review.layouts.find((candidate) => candidate.id === review.selectedLayout);
-  if (!badge || !stamp || !event || !settings || !reviewer || !layout)
+  if (!hasDesigns(review) || !event || !settings || !reviewer || !layout)
     throw new Error("Review evidence is incomplete.");
   const content = new Map<string, Uint8Array>();
-  const sources = new Map([
-    ["badge-source.svg", badge.hash],
-    ["stamp-source.svg", stamp.hash],
-    ["badge.svg", review.manufacturing?.badge],
-    ["stamp.svg", review.manufacturing?.stamp],
-    ["badge.png", review.manufacturing?.badgePreview],
-    ["stamp.png", review.manufacturing?.stampPreview],
-  ]);
+  const sources = new Map<string, string | undefined>();
+  for (const role of designRoles(review)) {
+    sources.set(`${role}-source.svg`, review[role]?.hash);
+    sources.set(`${role}.svg`, review.manufacturing?.[role]);
+    sources.set(`${role}.png`, review.manufacturing?.[`${role}Preview`]);
+  }
   for (const [index, name] of sheetFileNames(layout.sheetSizes).entries())
     sources.set(name, layout.sheets[index]);
   for (const [name, digest] of sources) {
     if (!digest) throw new Error(`Missing ${name} evidence.`);
     content.set(name, (await store.asset(digest)).bytes);
   }
+  const materials: Match[] = [];
+  for (const { material } of layout.sheetSizes) {
+    if (
+      !material ||
+      materials.some((m) => m.id === material.materialId && m.thicknessMm === material.thicknessMm)
+    )
+      continue;
+    materials.push({
+      id: material.materialId,
+      thicknessMm: material.thicknessMm,
+      source: "cutting-sheet",
+    });
+  }
+  // Keep the approved proofs unchanged. Gallery art is derived from the selected layout.
+  const svg = Buffer.from(content.get("badge.svg")!).toString("utf8");
+  for (const [i, material] of materials.entries()) {
+    const { image } = await renderFinish(svg, material.id);
+    content.set(`finish-${i}.webp`, image);
+  }
   content.set(
     "metadata.json",
     Buffer.from(
-      `${JSON.stringify({ cms: { id: event.id, slug: event.slug }, author: review.author, reviewer }, undefined, 2)}\n`,
+      `${JSON.stringify({ cms: { id: event.id, slug: event.slug }, author: review.author, reviewer, materials }, undefined, 2)}\n`,
     ),
   );
   content.set(
     "README.md",
     Buffer.from(
-      `# ${event.name}\n\n## Badge\n\n![Badge](badge.png)\n\n[Download](badge.svg)\n\n## Stamp\n\n![Stamp](stamp.png)\n\n[Download](stamp.svg)\n`,
+      `# ${event.name}\n\n${designRoles(review)
+        .map((role) => {
+          const title = role === "badge" ? "Badge" : "Stamp";
+          if (role === "badge" && materials.length) {
+            const previews = materials
+              .map((m, i) => `![${materialLabel(m)}](finish-${i}.webp)`)
+              .join("\n\n");
+            return `## Badge\n\n${previews}\n\n[Download](badge.svg) · [Proof](badge.png)\n`;
+          }
+          return `## ${title}\n\n![${title}](${role}.png)\n\n[Download](${role}.svg)\n`;
+        })
+        .join("\n")}`,
     ),
   );
   return content;
@@ -80,7 +115,7 @@ class GithubPublisher implements Publisher {
   async archive(review: Review) {
     const github = client(),
       prefix = directory(review),
-      content = await files(review, this.repository);
+      content = await publicationFiles(review, this.repository);
     const branch = `wack/badge-${review.id}-${review.generation}`;
     const repo = (await github.rest.repos.get(repository)).data;
     const base = repo.default_branch;
@@ -204,7 +239,7 @@ class GithubPublisher implements Publisher {
         "The GitHub revision changed after approval. Start a new review with the changed SVGs.",
       );
     // Independently read back all reviewed bytes at the exact head before merging.
-    const expectedFiles = await files(review, this.repository);
+    const expectedFiles = await publicationFiles(review, this.repository);
     await verifyFiles(github, prefix, pr.head.sha, expectedFiles);
     const expectedPaths = new Set([...expectedFiles.keys()].map((name) => `${prefix}/${name}`));
     const changed = await github.paginate(github.rest.pulls.listFiles, {
@@ -248,11 +283,11 @@ class GithubPublisher implements Publisher {
     return { commit, url };
   }
   async link(review: Review): Promise<string> {
-    if (!review.publication || !env.VERCEL_API_TOKEN)
+    if (!review.publication || !env.PHACK_TOKEN)
       throw new Error("Saved files or phack.rs configuration is missing.");
     const { commit, url } = review.publication;
-    const slug = `badge-${review.event?.version ?? ""}`;
-    await writeBadgeLink(slug, url, env.VERCEL_API_TOKEN);
+    const slug = `badge-${review.event?.version.replaceAll(".", "-") ?? ""}`;
+    await writeBadgeLink(slug, url, env.PHACK_TOKEN);
     const shortlink = `https://phack.rs/${slug}`;
     const redirect = await fetch(shortlink, {
       redirect: "manual",
@@ -279,7 +314,7 @@ async function verifyFiles(
   expectedFiles: Map<string, Uint8Array>,
 ): Promise<void> {
   if ((await obsoleteSheets(github, prefix, head, expectedFiles)).length)
-    throw new Error("The repository still contains cutting sheets from a different layout.");
+    throw new Error("The repository still contains files from a different batch.");
   for (const [name, expected] of expectedFiles) {
     const response = await github.rest.repos.getContent({
       ...repository,
@@ -315,7 +350,13 @@ async function obsoleteSheets(
     const response = await github.rest.repos.getContent({ ...repository, path: prefix, ref });
     if (!Array.isArray(response.data)) throw new Error("The badge folder is not a directory.");
     return response.data
-      .filter((file) => file.type === "file" && cuttingFile(file.name) && !files.has(file.name))
+      .filter(
+        (file) =>
+          file.type === "file" &&
+          (cuttingFile(file.name) ||
+            ["stamp-source.svg", "stamp.svg", "stamp.png"].includes(file.name)) &&
+          !files.has(file.name),
+      )
       .map((file) => ({
         path: file.path,
         mode: "100644" as const,

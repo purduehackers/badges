@@ -1,4 +1,11 @@
-import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import {
+  index,
+  integer,
+  primaryKey,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from "drizzle-orm/sqlite-core";
 
 export const badgeReviews = sqliteTable(
   "badge_reviews",
@@ -53,4 +60,22 @@ export const badgeJobs = sqliteTable(
     error: text("error"),
   },
   (table) => [index("badge_jobs_due").on(table.state, table.availableAt, table.leaseUntil)],
+);
+
+export const workshopAccess = sqliteTable(
+  "badge_workshop_access",
+  {
+    reviewId: text("review_id").notNull(),
+    actorId: text("actor_id").notNull(),
+    scope: text("scope").notNull(),
+    version: integer("version").notNull(),
+    tokenHash: text("token_hash").unique(),
+    expiresAt: integer("expires_at").notNull(),
+    memberId: text("member_id"),
+    publishUntil: integer("publish_until").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.reviewId, table.actorId, table.scope] }),
+    index("badge_workshop_member").on(table.memberId, table.scope),
+  ],
 );
