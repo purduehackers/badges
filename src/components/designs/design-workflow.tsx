@@ -14,6 +14,7 @@ import {
   type WorkshopSession,
 } from "./handoff";
 import {
+  preserveWorkshopLink,
   receiveWorkshopLink,
   takeWorkshopClaim,
   workshopTarget,
@@ -110,6 +111,18 @@ async function localDraft() {
 }
 async function saveLocal(draft: Draft) {
   if (!imported(draft)) await designDraft(draft);
+}
+
+function linkInstructions(pending: WorkshopLink, session?: WorkshopSession) {
+  if (!session) return "Checking your sign-in…";
+  if (!session.configured)
+    return "Workshop sign-in is unavailable. Request a fresh link in Discord when it returns.";
+  if (!session.username) return "Use the Purdue Hackers ID linked to your Discord account.";
+  if (pending.kind === "claim")
+    return "Open this private link with your current account, " + session.username + ".";
+  if (pending.kind === "draft")
+    return "Choose a Hack Night and sheets before confirming the design.";
+  return "Organizers can open this link directly. Badgers can select Open for production in the original Discord thread.";
 }
 
 export default function DesignWorkflow() {
@@ -483,29 +496,29 @@ export default function DesignWorkflow() {
                     ? "Discord submission"
                     : "Shared badge design"}
               </h2>
-              <p>
-                {!session?.username
-                  ? "Sign in with Purdue Hackers ID to continue."
-                  : pending.kind === "claim"
-                    ? "Open this private link with your current account, " + session.username + "."
-                    : pending.kind === "draft"
-                      ? "Choose a Hack Night and sheets before confirming the design."
-                      : "Organizers can open this link directly. Badgers can select Open for production in the original Discord thread."}
-              </p>
+              <p>{linkInstructions(pending, session)}</p>
               <div className="step-actions">
                 <Button variant="outline" onClick={dismiss}>
                   Dismiss
                 </Button>
-                <Button
-                  disabled={!session?.username}
-                  onClick={() => void run("Loading shared artwork…", openHandoff)}
-                >
-                  {pending.kind === "claim"
-                    ? "Open badge submission"
-                    : pending.kind === "draft"
-                      ? "Open Discord draft"
-                      : "Review shared artwork"}
-                </Button>
+                {session?.username ? (
+                  <Button onClick={() => void run("Loading shared artwork…", openHandoff)}>
+                    {pending.kind === "claim"
+                      ? "Open badge submission"
+                      : pending.kind === "draft"
+                        ? "Open Discord draft"
+                        : "Review shared artwork"}
+                  </Button>
+                ) : session?.configured ? (
+                  <Button
+                    onClick={() => {
+                      preserveWorkshopLink();
+                      window.location.assign("/api/admin/session?login=1");
+                    }}
+                  >
+                    Sign in with Purdue Hackers ID
+                  </Button>
+                ) : null}
               </div>
             </section>
           )}

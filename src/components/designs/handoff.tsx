@@ -6,6 +6,7 @@ import { digestSchema } from "@/workflow/contracts";
 import { Button } from "../ui/controls";
 
 const sessionSchema = z.object({
+  configured: z.boolean().optional(),
   username: z.string().optional(),
   organizer: z.boolean().optional(),
   canPublish: z.boolean().optional(),

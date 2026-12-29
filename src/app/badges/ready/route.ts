@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "../../../server/db/index.ts";
 import { env } from "../../../server/env.ts";
+import { privatePublication } from "../../../server/devver.ts";
 import { DISCORD_GUILD_ID } from "../../../server/platform.ts";
 import { BADGES_CHANNEL_ID } from "../../../workflow/wire.ts";
 
@@ -21,15 +22,20 @@ export async function GET(request: Request) {
     !env.ID_CLIENT_SECRET?.trim() ||
     (env.BETTER_AUTH_SECRET?.trim().length ?? 0) < 32 ||
     !env.PAYLOAD_CMS_API_KEY?.trim() ||
-    !env.GITHUB_APP_ID?.trim() ||
-    !env.GITHUB_APP_INSTALLATION_ID?.trim() ||
-    !env.GITHUB_APP_PRIVATE_KEY?.trim() ||
-    !env.PHACK_TOKEN?.trim() ||
     !env.TURSO_DATABASE_URL?.trim() ||
     (!env.TURSO_DATABASE_URL.startsWith("file:") && !env.TURSO_AUTH_TOKEN?.trim())
   )
     return unavailable();
   try {
+    if (privatePublication()) {
+      if (typeof Bun === "undefined" || typeof Bun.Archive !== "function") return unavailable();
+    } else if (
+      !env.GITHUB_APP_ID?.trim() ||
+      !env.GITHUB_APP_INSTALLATION_ID?.trim() ||
+      !env.GITHUB_APP_PRIVATE_KEY?.trim() ||
+      !env.PHACK_TOKEN?.trim()
+    )
+      return unavailable();
     // Validate all migrations without loading artwork, messages or inventory.
     await getDb().all(sql`SELECT 1 FROM badge_assets, badge_events, badge_inbox,
       badge_jobs, badge_reviews, badge_stock, badge_stock_changes,

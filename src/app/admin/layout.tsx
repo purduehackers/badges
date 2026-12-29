@@ -14,12 +14,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 export default function AdminNav({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const [signInFailed, setSignInFailed] = useState(false);
   const [session, setSession] = useState<{
     configured: boolean;
     username?: string;
     organizer?: boolean;
   }>();
   useEffect(() => {
+    setSignInFailed(new URLSearchParams(location.search).has("authError"));
     void fetch("/api/admin/session")
       .then((r) => r.json())
       .then(setSession)
@@ -78,7 +80,14 @@ export default function AdminNav({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </header>
-      <div className="kb-body">{children}</div>
+      <div className="kb-body">
+        {signInFailed && !session?.username && (
+          <p role="alert">
+            Sign-in failed. Try again with the Purdue Hackers ID linked to Discord.
+          </p>
+        )}
+        {children}
+      </div>
     </>
   );
 }

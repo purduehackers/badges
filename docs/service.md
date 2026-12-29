@@ -59,6 +59,16 @@ Edit `src/lib/materials.ts` to add or change acrylic options. The website, Disco
 
 Edit `src/workflow/policy.ts` for badge sizing and spacing, and `src/workflow/geometry.ts` for the edge margin. The workflow uses ⅛-inch acrylic. Designers can select multiple colors; the preview uses the first selection. Manufacturing starts with one in-stock sheet per selected color, or up to two sheets for a single color. Manufacturers can change sizes and quantities, up to ten sheets per batch. Each sheet retains its material through packing, export, reservation, and deduction. Publication deducts only sheets used in the layout; stamp rubber is tracked manually.
 
+## Wack Devver workshop
+
+The Badges preview and Wack Devver track `codex/wack-eve-mcp-daemon` in their respective GitHub repositories. Push to that branch and verify the matching Git SHA in Vercel. The preview domain `wack-devver-badges.vercel.app` follows the Badges branch and is the only registered workshop origin for Devver. Use Vercel's branch-specific Preview environment for credentials.
+
+Register a confidential Purdue Hackers ID client with `https://wack-devver-badges.vercel.app/api/auth/callback/purduehackers` as its only callback. Enable `openid profile email roles` for sign-in. Grant `directory:roles directory:discord` for the server to match the Discord actor to the signed-in member. Store the client ID and secret as `ID_CLIENT_ID` and `ID_CLIENT_SECRET`. Keep an independent `BETTER_AUTH_SECRET`. The workshop and Wack Devver share a dedicated `BADGES_API_SECRET` and channel `1463772489380401310`.
+
+Open the protected preview in a browser with preview access. Use Devver’s `/badge` in a thread under `#p-wack-hacker`. Follow **Review my artwork**, sign in as the submitter and confirm the artwork, event and sheet choice. A Badger or organizer opens the confirmed design and approves publication. Verify the private download, the stock change and the final Discord card.
+
+Devver stores reviewed files and a digest manifest in the preview database. Downloads require an organizer or a valid grant for the batch. The preview uses its own inventory and never opens a GitHub pull request or creates a public short link. A mixed branch, domain, channel or database configuration stops the workshop before storage access.
+
 ## Integration endpoints
 
 Before registering `/badge`, Wack Hacker requests `GET /badges/ready` on the workshop origin. This public check requires the configured HTTPS host, OAuth and publication settings and the migrated database. A ready response contains only `version: 2`, `workshop: true`, `channelId` and `guildId`. Missing settings or tables return HTTP 503. The probe reads the schema without sending credentials, mutating stock or contacting publishing services.
