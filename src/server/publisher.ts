@@ -8,6 +8,7 @@ import { createAppAuth } from "@octokit/auth-app";
 import { env, ingressSecret } from "./env.ts";
 import { bearerMatches } from "./platform.ts";
 import { DISCORD_GUILD_ID } from "../server/platform.ts";
+import { privatePublication } from "./devver.ts";
 import { Octokit } from "octokit";
 import { z } from "zod";
 
@@ -301,6 +302,7 @@ class GithubPublisher implements Publisher {
   }
 }
 export function createPublisher(repository: BadgeStore): Publisher {
+  if (privatePublication()) throw Error("Devver cannot publish to the public repository.");
   return new GithubPublisher(repository);
 }
 function repoDefault(branch: string): string {
