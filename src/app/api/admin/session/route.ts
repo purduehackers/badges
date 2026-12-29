@@ -4,6 +4,7 @@ import { digestSchema } from "@/workflow/contracts";
 import { NextRequest, NextResponse } from "next/server";
 import { auth, configured, origin, providerId } from "@/server/ph-id";
 import { identity } from "@/server/web-auth";
+import { privatePublication } from "@/server/devver";
 
 export const dynamic = "force-dynamic";
 const headers = { "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer" };
@@ -34,6 +35,7 @@ export async function GET(req: NextRequest) {
   return Response.json(
     {
       configured: true,
+      privatePublication: privatePublication(),
       username: actor?.person.username,
       organizer: actor?.organizer,
       canPublish:

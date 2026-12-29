@@ -7,6 +7,8 @@ import { stockMaterial } from "../lib/materials.ts";
 import { getDb } from "./db/index.ts";
 import { cms } from "./cms.ts";
 import { createPublisher } from "./publisher.ts";
+import { privatePublication } from "./devver.ts";
+import { createPreviewPublisher } from "./preview-publisher.ts";
 
 export function runtime() {
   const store = createBadgeStore(getDb());
@@ -18,7 +20,7 @@ export function runtime() {
     worker: createWorker(
       store,
       cms,
-      createPublisher(store),
+      privatePublication() ? createPreviewPublisher(store) : createPublisher(store),
       async (svg, stampSvg, selection) => {
         const material = stockMaterial(selection.materialId);
         if (!material || material.id === "stamp-rubber")

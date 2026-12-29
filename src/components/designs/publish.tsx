@@ -115,10 +115,15 @@ export function Publish({
   }
   return (
     <section className="publication">
-      <h2>Publish cutting files</h2>
+      <h2>
+        {session.privatePublication ? "Publish privately on Wack Devver" : "Publish cutting files"}
+      </h2>
       {receipt?.url ? (
         <p>
-          Files ready · <a href={receipt.url}>{receipt.url}</a>
+          Files ready ·{" "}
+          <a href={receipt.url}>
+            {session.privatePublication ? "Download private archive" : receipt.url}
+          </a>
         </p>
       ) : !event ? (
         <p>
@@ -126,7 +131,9 @@ export function Publish({
         </p>
       ) : (
         <>
-          {receipt?.archive && <a href={receipt.archive}>View saved files on GitHub</a>}
+          {receipt?.archive && !session.privatePublication && (
+            <a href={receipt.archive}>View saved files on GitHub</a>
+          )}
           {receipt?.failed && (
             <p role="alert">
               {receipt.retry
@@ -141,8 +148,10 @@ export function Publish({
           )}
           {needsApproval && (
             <Checkbox checked={approve} onChange={(e) => check(e.target.checked)}>
-              Credit {handoff?.username ?? session.username} as designer, publish {event.name},
-              create a phack.rs link and deduct the sheets used.
+              Credit {handoff?.username ?? session.username} as designer,{" "}
+              {session.privatePublication
+                ? `save ${event.name} in the private workshop and deduct preview stock only.`
+                : `publish ${event.name}, create a phack.rs link and deduct the sheets used.`}
             </Checkbox>
           )}
           <div>

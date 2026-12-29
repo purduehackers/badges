@@ -9,6 +9,7 @@ const sessionSchema = z.object({
   username: z.string().optional(),
   organizer: z.boolean().optional(),
   canPublish: z.boolean().optional(),
+  privatePublication: z.boolean().optional(),
 });
 export type WorkshopSession = z.output<typeof sessionSchema>;
 
